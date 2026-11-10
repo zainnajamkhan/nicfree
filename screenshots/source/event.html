@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- In-app event media for the Nov 19 "24-Hour Quit Challenge". ?m=card (1920x1080) or ?m=detail (1080x1920).
+     Apple lays the event name and description over the lower part, so the art keeps text out and its subject high. -->
+<meta charset="utf-8">
+<style>
+  :root { --ink:#22302A; --green:#2E7D32; --leaf:#4CAF50; --mint:#E9F5EA; --sun:#E8A800; --sunq:#FFF4D6; --dot:#CFE3D1; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { overflow:hidden; }
+  body { width:var(--W); height:var(--H); position:relative;
+         background: radial-gradient(circle at var(--cx) var(--cy), var(--sunq) 0, var(--sunq) var(--glow), var(--mint) calc(var(--glow) * 2.2)); }
+  body.card { --W:1920px; --H:1080px; --cx:50%; --cy:40%; --glow:220px; --R:300px; --S:360px; }
+  body.detail { --W:1080px; --H:1920px; --cx:50%; --cy:34%; --glow:240px; --R:330px; --S:400px; }
+  .ring { position:absolute; left:var(--cx); top:var(--cy); width:0; height:0; }
+  .dot { position:absolute; width:34px; height:34px; margin:-17px; border-radius:50%; background:var(--dot); }
+  .dot.on { background:var(--leaf); box-shadow:0 5px 0 var(--green); }
+  .sprout { position:absolute; left:var(--cx); top:var(--cy); width:var(--S); transform:translate(-50%,-56%); filter:drop-shadow(0 26px 30px rgba(34,48,42,.18)); }
+  .confetti { position:absolute; border-radius:50%; }
+</style>
+<body>
+<div class="ring" id="ring"></div>
+<img class="sprout" src="art/sprout-3.png" alt="">
+<script>
+  const m = new URLSearchParams(location.search).get("m") || "card";
+  document.body.className = m;
+  const R = m === "card" ? 300 : 330, ring = document.getElementById("ring");
+  // 24 hours around the sprout; 18 lit, so the day is nearly done.
+  for (let h = 0; h < 24; h++) {
+    const a = (h / 24) * Math.PI * 2 - Math.PI / 2, d = document.createElement("div");
+    d.className = "dot" + (h < 18 ? " on" : "");
+    d.style.left = (Math.cos(a) * R) + "px"; d.style.top = (Math.sin(a) * R) + "px";
+    ring.appendChild(d);
+  }
+  const colors = ["#E8A800", "#4CAF50", "#1769AA", "#B98A6E"], W = innerWidth, H = innerHeight;
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 26; i++) {
+    const c = document.createElement("div"), s = 10 + rnd() * 16;
+    c.className = "confetti"; c.style.width = c.style.height = s + "px";
+    c.style.background = colors[i % 4]; c.style.opacity = .55;
+    c.style.left = (rnd() * W) + "px"; c.style.top = (rnd() * H * (m === "card" ? .75 : .6)) + "px";
+    document.body.appendChild(c);
+  }
+</script>

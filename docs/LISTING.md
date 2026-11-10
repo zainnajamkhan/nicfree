@@ -235,3 +235,23 @@ NicFree n’est pas un dispositif médical et ne donne pas de conseils médicaux
 NicFree متوفر بالعربية والإنجليزية والسويدية والألمانية والإسبانية والفرنسية. غيّر اللغة متى شئت من إعدادات التطبيق، دون تغيير لغة iPhone.
 
 NicFree ليس جهازًا طبيًا ولا يقدّم نصائح طبية.
+
+## In-app event: 24-Hour Quit Challenge (Nov 19, 2026)
+
+Timed to the Great American Smokeout. The name is the American Cancer Society's trademark,
+so it stays out of the event text. Media: `screenshots/event/` (rendered from
+`screenshots/source/event.html`).
+
+| Field | Limit | Value |
+|---|---|---|
+| Reference name | 64 | NicFree 24-Hour Quit Challenge Nov 2026 |
+| Event name | 30 | 24-Hour Quit Challenge (22) |
+| Short description | 50 | Go one full day nicotine-free on Nov 19. (40) |
+| Long description | 120 | Nov 19 is the day the US quits together. Go 24 hours without Zyn, vapes or cigarettes. One tap helps with each craving. (119) |
+| Badge | | Challenge |
+| Purpose | | Attract new users |
+| Event start / end | | Nov 19, 00:00 to 23:59, local time |
+| Publish start | | As soon as it's approved (up to 14 days before the start) |
+| Priority | | High |
+| Card media | | `event-card-1920x1080.png` |
+| Details media | | `event-detail-1080x1920.png` |
