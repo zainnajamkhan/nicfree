@@ -14,6 +14,8 @@ import WidgetKit
 struct NicFreeWidgetBundle: WidgetBundle {
     var body: some Widget {
         SproutWidget()
+        CravingWidget()
+        CravingControl()
     }
 }
 
