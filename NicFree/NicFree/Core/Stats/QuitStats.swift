@@ -42,6 +42,16 @@ struct QuitStats {
         return max(1, span + 1)
     }
 
+    /// False while the quit day is still ahead. Someone who downloaded the app on Thursday to
+    /// stop on Monday has no free days yet, and the app must not count Thursday as one.
+    var hasStarted: Bool { calendar.startOfDay(for: quitStartedAt) <= endDay }
+
+    /// Whole days until the quit day, zero once it has come.
+    var daysUntilQuitDay: Int {
+        guard !hasStarted else { return 0 }
+        return calendar.dateComponents([.day], from: endDay, to: calendar.startOfDay(for: quitStartedAt)).day ?? 0
+    }
+
     // MARK: - The hero number
 
     /// Total days without nicotine since quitting.
@@ -50,7 +60,8 @@ struct QuitStats {
     /// slip adds a used day; it never removes a free one. As time passes this only
     /// ever grows, which is the entire point.
     var lifetimeFreeDays: Int {
-        max(0, totalDaysTracked - usedDaysTracked.count)
+        guard hasStarted else { return 0 }
+        return max(0, totalDaysTracked - usedDaysTracked.count)
     }
 
     var usedDayCount: Int { usedDaysTracked.count }
@@ -62,7 +73,8 @@ struct QuitStats {
     /// these: a day still in progress can end in a slip, and a milestone, once reached,
     /// must stay reached.
     var finishedFreeDays: Int {
-        max(0, lifetimeFreeDays - (todayIsUsed ? 0 : 1))
+        guard hasStarted else { return 0 }
+        return max(0, lifetimeFreeDays - (todayIsUsed ? 0 : 1))
     }
 
     /// Share of tracked days that were free, for the year grid summary.
@@ -76,6 +88,7 @@ struct QuitStats {
     /// Consecutive free days ending today. Deliberately the small number on screen:
     /// it resets, so it must never be what the user feels they are protecting.
     var currentRun: Int {
+        guard hasStarted else { return 0 }
         let used = usedDaysTracked
         var count = 0
         var cursor = endDay

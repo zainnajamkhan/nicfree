@@ -31,7 +31,7 @@ enum MilestoneScheduler {
             .requestAuthorization(options: [.alert, .sound])) ?? false
         // Schedule now, not at the next change in the count.
         if granted, let last = lastInputs {
-            await reschedule(finishedFreeDays: last.finished, todayUsed: last.todayUsed)
+            await reschedule(finishedFreeDays: last.finished, todayUsed: last.todayUsed, startsInDays: last.startsIn)
         }
         return granted
     }
@@ -40,7 +40,7 @@ enum MilestoneScheduler {
 
     /// The inputs of the last schedule, so granting permission can schedule straight away
     /// instead of waiting for the free day count to change.
-    private static var lastInputs: (finished: Int, todayUsed: Bool)?
+    private static var lastInputs: (finished: Int, todayUsed: Bool, startsIn: Int)?
 
     /// Days from today (at 10:00) on which each upcoming milestone should be announced.
     ///
@@ -52,22 +52,24 @@ enum MilestoneScheduler {
     static func announcementOffsets(
         finishedFreeDays finished: Int,
         todayUsed: Bool,
+        startsInDays: Int = 0,
         milestones: [Int] = MilestoneScheduler.milestones
     ) -> [Int: Int] {
         var offsets: [Int: Int] = [:]
         for milestone in milestones where milestone > finished {
-            offsets[milestone] = milestone - finished + (todayUsed ? 1 : 0)
+            // A quit day still ahead pushes everything back by the days until it.
+            offsets[milestone] = milestone - finished + (todayUsed ? 1 : 0) + startsInDays
         }
         return offsets
     }
 
-    static func reschedule(finishedFreeDays: Int, todayUsed: Bool, calendar: Calendar = .current) async {
-        lastInputs = (finishedFreeDays, todayUsed)
+    static func reschedule(finishedFreeDays: Int, todayUsed: Bool, startsInDays: Int = 0, calendar: Calendar = .current) async {
+        lastInputs = (finishedFreeDays, todayUsed, startsInDays)
 
         let center = UNUserNotificationCenter.current()
         guard await authorizationStatus() == .authorized else { return }
 
-        let offsets = announcementOffsets(finishedFreeDays: finishedFreeDays, todayUsed: todayUsed)
+        let offsets = announcementOffsets(finishedFreeDays: finishedFreeDays, todayUsed: todayUsed, startsInDays: startsInDays)
 
         // Only the ones still ahead. A milestone reached this morning may still be waiting
         // for its 10:00 slot, and clearing it here would lose it. Only our own requests:

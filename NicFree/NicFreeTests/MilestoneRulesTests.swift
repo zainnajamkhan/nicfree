@@ -64,4 +64,12 @@ struct MilestoneRulesTests {
             }
         }
     }
+
+    @Test("A quit day still ahead pushes every note back by the days until it")
+    func quitDayAhead() {
+        // Quit day is in 5 days: that day is over in 6, so the 1-day note is due in 6.
+        let offsets = MilestoneScheduler.announcementOffsets(finishedFreeDays: 0, todayUsed: false, startsInDays: 5)
+        #expect(offsets[1] == 6)
+        #expect(offsets[3] == 8)
+    }
 }

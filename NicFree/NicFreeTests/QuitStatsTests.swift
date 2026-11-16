@@ -115,6 +115,26 @@ struct QuitStatsTests {
         #expect(stats.lifetimeFreeDays >= 0)
     }
 
+    @Test("Before a future quit day there are no free days, and the wait is counted")
+    func notStartedYet() {
+        let stats = stats(startedDaysAgo: -3)
+
+        #expect(!stats.hasStarted)
+        #expect(stats.daysUntilQuitDay == 3)
+        #expect(stats.lifetimeFreeDays == 0)
+        #expect(stats.finishedFreeDays == 0)
+        #expect(stats.currentRun == 0)
+    }
+
+    @Test("On the quit day itself it has started, with today as the first free day")
+    func quitDayArrives() {
+        let stats = stats(startedDaysAgo: 0)
+
+        #expect(stats.hasStarted)
+        #expect(stats.daysUntilQuitDay == 0)
+        #expect(stats.lifetimeFreeDays == 1)
+    }
+
     @Test("Quitting today reads as one free day, not zero")
     func firstDayCounts() {
         let stats = stats(startedDaysAgo: 0)
