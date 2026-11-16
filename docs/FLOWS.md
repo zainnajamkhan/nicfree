@@ -14,23 +14,36 @@ before onboarding as its own screen, and on Home as a notice. It never crashes o
 
 ## Onboarding
 
-Five steps, defaults on every one, a back button after the first, no account, no paywall,
-and deliberately no permission prompt.
+Nine screens, one question each, defaults on every one, a back button after the first, no
+account, nothing that has to be typed. Nothing moves on by itself (Zain, 2026-11-15: it felt too
+sudden); the person taps Continue. The paywall follows the last screen. The only permission is
+behind a toggle that starts off (see below).
 
-1. **What do you use** — vape (disposables, pods), nicotine pouches or cigarettes. Sets the
+1. **What do you use** — nicotine pouches, vape (disposables, pods) or cigarettes. Sets the
    unit. One product per person in v1; more than one is on the v1.1 list.
-2. **How much** — the question names the product picked ("Roughly how many pouches do you
-   use in a day?"). Per day for pouches and cigarettes, per week for vapes, plus an optional
-   weekly spend in the local currency. Framed as "a rough number is fine", and it only shapes
-   the money estimate, never the day count.
-3. **When did you stop** — Today, Yesterday, or Another day, which opens a calendar. Future
-   dates are not allowed.
-4. **Why** — up to three reasons in their own words. The highest value screen in the app:
-   these come back during a craving, which is the only time they matter.
-5. **Ready** — teaches the core mechanic: every day counts as free unless you log a slip,
-   and days away are asked about on return.
+2. **How many** — names the product ("How many pouches a day?"). Per day for pouches and
+   cigarettes, per week for vapes. "Rough is fine."
+3. **How soon after waking** — four options. Optional. Tailors the plan.
+4. **When do you want one most** — the twelve craving moments as chips, up to three. Optional.
+   Tailors the plan.
+5. **When's your quit day** — Today, Yesterday, Another day (a past date) and A day
+   coming up (tomorrow to 60 days out) open a calendar.
+6. **Tried to stop before** — Yes shows "What made it hard last time?" chips.
+7. **Why** — six reason chips ("For my health", "To save money"…) plus one optional line in
+   their own words. These come back during a craving, the only time they matter. A chip is
+   saved as text in the person's language.
+8. **Weekly spend** — optional, the keyboard opens with the screen, and the button reads Skip
+   until something is typed. Shapes the money estimate, never the day count.
+9. **Here's your plan** — what the answers built: the moments it's built around, the first
+   three missions (or the first getting-ready steps when the quit day is ahead), what the
+   spend comes to in a year, and the morning tip toggle, off by default. Switching it on is
+   what asks for notification permission. Someone whose quit day is more than 6 days back has
+   no plan, so they get "You're all set" and the core mechanic instead.
 
-**Writes:** one `Habit` on finish. Nicotine content per unit is inferred from the unit type
+Then the paywall (see Paywall).
+
+**Writes:** one `Habit` on finish, with `reasons`, `expectedTriggers`, `triedBefore`, `setbacks`,
+`firstUseRaw`, `planStartedAt` (today) and `planTipMinute` if the tip was switched on. Nicotine content per unit is inferred from the unit type
 rather than asked, and is editable later.
 
 ## Home
@@ -141,3 +154,40 @@ the user picks. Its words are "How did today go? Nothing to do if it was a free 
 - **Paywall** — one non-consumable, `nicfree.unlock`, with Restore purchase.
 - **Settings** — reasons, quit date, weekly spend, notifications, support and privacy links,
   and in debug builds only, "Unlock everything".
+## Locked History and Insights
+
+Before the unlock, History shows `LockedHistoryPreview` above the free last-7-days list, and
+Insights shows `LockedInsightsPreview`: crisp examples tagged "Example", nothing blurred, nothing
+read from the store. A pinned "See what unlocks" button (`UnlockBar`) opens the paywall.
+
+## Guided plan
+
+Only for someone whose quit day is ahead or at most six days back (`QuitPlan.offersPlan`). A late
+start joins on their own day number.
+A card on Home shows today's mission. Tapping it opens that mission alone (`MissionSheet`);
+finishing or closing returns to Home, and "All 14 days" pushes the path. A locked mission opens
+the paywall instead. Settings → Open my plan shows the path (`PlanView` → `PlanPath`).
+Structure and tailoring are in `QuitPlan` (pure, tested); words and choices in `PlanContent`.
+Before the quit day the card says "Getting ready" and offers the getting-ready missions, most
+important first; those are open without the unlock.
+
+The path shows days 1 to 3 as stones; days 4 to 14 are blurred behind one unlock card until it's
+owned. A day after today shows "Opens on day N". Nothing marks a mission as missed.
+
+- **Mission** (`MissionView`): icon, title, two sentences, "Why it works", and a tool
+  (`PlanTools`): hold to commit, checklist, choice chips plus own words, wave, squeeze or breathing
+  timer, the withdrawal curve, a message to share, a money goal, a note, or the facts on days 7
+  and 14. "I did it" wakes once the tool is done. **Writes:** if-then, morning and "say no" picks
+  as `CopingPlan` (one per moment, replaced); checklists, the slip plan, the money goal and the
+  note into `Habit.planChoices`; the mission id into `planStepsDone`.
+- **Craving screen:** one of their plans under their reason; their note, when written, in place
+  of the reason half the time.
+- **Slip logged:** the confirmation shows their slip plan, if they made one.
+- **Morning tip:** opt in, one note a day with the day's mission title. `PlanTipScheduler`
+  rebuilds the queue when the plan, the unlock or the time changes.
+
+## From outside the app
+
+`nicfree://craving` (Lock Screen widget, Control Centre control) and `StartCravingIntent`
+(Action Button, Siri, Shortcuts) set `LaunchRouter.pendingCraving`. Home opens the craving
+screen and clears it.

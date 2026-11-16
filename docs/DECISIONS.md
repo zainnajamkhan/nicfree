@@ -43,12 +43,138 @@ Zyn and nicotine pouches, so the first answer someone sees matches why they down
 Pouches is also the preselected choice, with 8 a day as the starting amount. Vapes and
 cigarettes keep full support.
 
+**Onboarding is one question per screen, ending on the plan it built (2026-11-15).** The
+seven-step flow crowded up to four questions onto a screen, had four typing fields, and ended
+on the same text for everyone. Now each screen asks one thing, nothing moves on by itself (auto-advance was tried and felt too sudden), reasons
+are chips plus one optional line, and spend is skippable. The sprout screen is gone; the last
+screen shows the person's own plan (moments, first three missions, yearly spend) right before
+the paywall, which leads with that plan. More screens, but fewer taps and no required typing.
+"Tap the strongest first" was dropped: nobody could see the order mattered. Tap order still
+ranks the moments. NicFree has no analytics, so the bounce rate can't be measured in the app.
+
 **A language picker in Settings (2026-11-10).** It writes the same `AppleLanguages` key as
 iPhone Settings → NicFree → Language, so the two never disagree. iOS hides that row unless the
 iPhone already has more than one language added, which is most people, so the app offers it
 itself. The change shows on next launch; switching live would need every `String(localized:)`
 and the layout direction swapped in place, and a half-switched screen is worse than a reopen.
 The widget follows the iPhone's language.
+
+**A guided 14-day plan of missions, different for every person (2026-11-13, rebuilt the same
+day).** The tracker alone gave nobody a reason to open the app on an ordinary day, and a streak
+would fix that by fear. The plan gives each day one mission: a small action done on screen in
+about two minutes, not a page to read. Zain found the first version (a fixed order of reading
+steps) too wordy and too samey, and asked for practical, research-backed, fully tailored plans.
+
+What the research supports, and what each became (sources in `QuitPlan`'s header):
+- Any coping at the moment of a craving predicts not using, physical coping most (Shiffman's
+  temptation studies): every mission leaves them with something to *do*, and the coping plans go
+  on the craving screen.
+- If-then plans have a medium to large effect on health behaviour, and picking a ready-made one
+  works about as well as writing it (Gollwitzer and Sheeran; alcohol trial): plans are chips
+  first, own words second.
+- A few minutes of exercise, even isometric, eases cravings for a while (Taylor, Ussher and
+  Faulkner 2007; Ussher et al. 2013): "Squeeze it out", a 60-second guided squeeze timer.
+- Urge surfing cut use even though urges stayed as strong (Bowen and Marlatt 2009): "Ride one
+  wave", a 60-second animated wave.
+- The not-a-puff rule beats cutting down, and the first two weeks predict the outcome (NCSCT
+  briefing 11): day 1 is always "not one", committed with a press and hold.
+- Time to first use after waking is the best single sign of dependence (Heaviness of Smoking
+  Index): a new onboarding question. Early users get "Win the first ten minutes" by day 3.
+- A tailored, interactive programme raised teen vaping quit rates from 28% to 38% (This is
+  Quitting, JAMA 2024): tailoring and doing over reading.
+
+How it's tailored (`QuitPlan`, pure and tested): a library of about 18 missions, each scored
+against the profile (product, up to three moments, tried before and what got in the way, time to
+first use, whether they spend money). Some only exist for some people: a line for when someone
+offers (social moments), the munchies plan (got hungrier last time), the morning mission (first
+use within the hour). The top 11 fill days 2 to 6 and 8 to 13. Each day takes the most important
+mission whose deadline has come (clear out by day 2, morning by 3, the withdrawal curve by 4, the
+wave by 5, the slip plan by 6), else the most important left, so the strongest land in the free
+days and nothing arrives after it helps. Days 1, 7 and 14 are fixed. The plan is labelled "Built
+around" their moments. Two onboarding taps were added for this (time to first use; what made it
+hard last time, only after "Yes, I have"). Ids are stable, so ticks survive a change of moments.
+
+Psychology, kept inside the rules: the finish button wakes only once the thing is done (a timer
+run, a box ticked, a plan picked); their own words come back to them (coping plans and the note
+on the craving screen, the slip plan right after logging a slip); missions are under two
+minutes; nothing ever counts a missed mission and nothing is a streak. Health claims stay at the
+conservative end (cravings pass in minutes; withdrawal usually peaks in the first days and eases
+over two to four weeks).
+
+**Only people within six days of their quit day get the plan (2026-11-13, widened from three on
+2026-11-15).** It's about the first days. Someone who stopped a week or more ago would get "clear
+it out" and "what's coming" long after they help. No second plan for them; they keep every tool
+(craving screen, if-then plans in Settings). `QuitPlan.offersPlan`; `latestStart = 6`.
+
+**A late start joins on its own day number (2026-11-15).** Someone who set up 5 days after quitting
+lands on day 6, not day 1, so the plan matches their free-day total and day 7 and 14 fall on
+their real week and fortnight (`QuitPlan.anchor`, `firstDay`). Their first three days from there
+are free, and so is anything before it (the days they missed), so nothing is locked on day one.
+The paywall only lists the plan for someone who has one: before this it promised it to people
+past `latestStart` and to anyone after day 14, which was misleading.
+
+**Days 1 to 3 of the plan are free; 4 to 14 come with the unlock (2026-11-13).** Zain chose this
+over a fully paid or fully free plan, so the plan proves itself before it asks for money. The
+tracker, craving flow and slip log stay free (rule 8 holds: one purchase). The price is unchanged
+at 9.99 USD. The audit's idea of a higher price once the plan has proven itself is parked.
+
+**A quit day can be ahead (2026-11-13).** Many people download before they stop. "A day coming up"
+in onboarding takes a date up to 60 days out. `QuitStats.hasStarted` is false until then, so
+free days, finished free days and the current run are all 0, and nothing is counted for days
+before they stopped. Home says "Your quit day's coming up", the plan shows one getting-ready
+step a day, and milestone notes move back by the days until the quit day. The plan's day 1 is
+the quit day when it's ahead, and the day it was set up otherwise.
+
+**The one onboarding permission is a toggle that starts off (2026-11-13).** The earlier call was
+no permission at onboarding, because a cold refusal is permanent. The morning plan tip needs one
+to reach people who never start a craving, so the last step has a toggle, off by default. The
+system prompt appears only if they switch it on. Settings has the same toggle and time.
+The tip is the step's title only, never mentions a step not done, and leaves out steps behind
+the unlock until it's owned.
+
+**The paywall opens with a fact about now (2026-11-13).** When weekly spend was given, it shows
+"What it costs you now" as a yearly and monthly amount, and the plan leads the feature list.
+It states what they spend today. It isn't a promise of savings and doesn't say what they'd lose.
+
+**A card on Home replaces the full screen celebration (2026-11-13).** `Celebration.isEnabled`
+stays off. Instead, when Home opens on a new day and the day before was free, a card says "Another
+free day!" (or the milestone's title), with a quiet "Log a slip for yesterday" and a cross. It never
+covers the screen, it needs yesterday to have been free, and it hides while the sprout is thirsty,
+so it can't sit beside a slip.
+
+**One tap to a craving from outside the app (2026-11-13).** `nicfree://craving` opens the
+craving screen, from a Lock Screen widget (circular, rectangular, small) and a Control Centre
+control. `StartCravingIntent` does the same from the Action Button, Siri and Shortcuts. All of
+them set `LaunchRouter.pendingCraving`, which Home reads and clears. Cleared on onboarding, so a
+shortcut used before there's a habit opens nothing. Siri phrases are English only for now.
+
+**The days after the free ones are blurred, not hidden (2026-11-13).** Zain asked for everything
+after day 3 to be blurred with a prompt to buy. The path shows them blurred under one "The rest of
+your 14 days are part of the unlock" card (no numbers, because a late start's free days differ); a locked mission on Home opens the paywall.
+
+**Locked History and Insights show crisp examples, not blurred data (2026-11-14).** The first try
+(real charts drawn from made-up numbers, blurred, with a "Sample data" label) looked broken and
+read as misleading to someone who had just opened the app. Zain asked for something that makes
+the pages look full without that. What shipped is a hybrid, chosen from three mock-ups:
+History shows a tidy example of what it holds (the year grid with two used days as clay squares,
+a line that holds flat on a used day, a longest run), tagged "Example" in the header row. Insights
+keeps the mystery: the bars are there but their names are "?", the clock is a dashed outline, the
+average length is "–", because "what sets off *my* cravings" is the thing worth unlocking. Nothing
+is anyone's data, so rule 4 is not in play. A pinned "See what unlocks" button sits under both
+(`UnlockBar`). Not built: showing the person's own real numbers as a free taste (mock-up B), or a
+line that carries on dashed to week 1, 2 and 4 (mock-up C); both stay options if conversion is low.
+
+**Home's plan card opens only today's mission (2026-11-13).** Finishing or closing it goes straight
+back to Home. "All 14 days" pushes the path for anyone who wants it. Settings opens the path.
+
+**A slip can be logged for any day since the quit date (2026-11-13).** Zain: someone who downloads
+after 14 days, with one used Tuesday, should be able to record it. The slip sheet has Today,
+Yesterday and "Another day" (a calendar from the quit date to today).
+
+**Not built, on purpose (2026-11-13).** A plan for people who joined before it existed
+(they'd need the moments question first). A taper mode for people cutting down before stopping,
+which conflicts with "a record only on used days" and needs a decision first. A supporter tip.
+A higher price.
 
 ## Design
 
@@ -205,7 +331,8 @@ version migrations. You cannot give someone their months back.
 a slip moves the next one, and a local notification cannot re-evaluate itself on delivery.
 
 **Notification permission asked after the first successful craving.** Asking at onboarding
-trades a permanent refusal for a moment of convenience.
+trades a permanent refusal for a moment of convenience. (Exception since 2026-11-13: the morning
+tip toggle on the last onboarding step, off by default, asks only if switched on.)
 
 **A slip's trigger is stored as a `CravingEvent` with `resisted: false`**, not as a field on
 `DayRecord`, so trigger analysis covers both outcomes rather than only the survived ones.
@@ -234,9 +361,9 @@ that reviewers openly resent, so honest pricing is a marketing position competit
 copy without wrecking their own revenue. Recommended at 9.99 USD.
 
 **The paywall appears once, at the end of onboarding (2026-11-06), never at launch or after a
-slip.** It used to be held back until someone had been in the app, to avoid asking before they
-had seen anything. Zain moved it to the last step of onboarding: the sprout has just grown
-in front of them and it's the moment they've decided to stay. It's a full screen with a plain
+slip. Since 2026-11-13 it opens on what they spend now and sells the plan first.** It used to be held back until someone had been in the app, to avoid asking before they
+had seen anything. Zain moved it to the last step of onboarding: they've just seen
+the plan their answers built (the sprout reveal until 2026-11-15) and it's the moment they've decided to stay. It's a full screen with a plain
 "Not now" and a Close button, it's skipped for anyone who already owns the unlock, and the
 habit is saved when it closes either way. After a slip it stays indefensible.
 

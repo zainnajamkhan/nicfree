@@ -13,20 +13,23 @@ because a wrong hero number would destroy trust in everything else the app says.
 ```
 NicFree/NicFree/
   App/          NicFreeApp (ModelContainer, DEBUG launch flags), RootView (onboarding vs
-                tabs, damaged store screen), ScreenshotData (DEBUG seed)
+                tabs, damaged store screen), ScreenshotData (DEBUG seed), LaunchRouter
+                (craving from the widget, control and Action Button)
   Models/       Habit, DayRecord, CravingEvent, and the enums
   Core/
     Stats/      QuitStats, QuitStatsSeries        ← pure, tested
     Insights/   CravingInsights                   ← pure, tested
     Observations/ ObservationEngine               ← pure
     CatchUp/    CatchUp (which missed days to ask about) ← pure, tested
+    Plan/       QuitPlan (mission library, scoring, the 14 days, tips schedule) ← pure, tested
     Celebration/ Celebration (which free days to celebrate) ← pure, tested
     Text/       Inflection ("1 free day")         ← tested
-    Notifications/ MilestoneScheduler, ReminderScheduler
+    Notifications/ MilestoneScheduler, ReminderScheduler, PlanTipScheduler
     Store/      PurchaseStore (StoreKit 2, one non-consumable) ← tested
   Design/       Theme (tokens), Components, Sprout (mascot), FlowLayout
   Features/     Onboarding, Home, Craving, Slip, CatchUp, Celebration, Path, History,
-                Insights, Paywall, Settings, Triggers (shared "What set it off?" picker)
+                Insights, Paywall, Settings, Plan (PlanContent, PlanView/PlanPath/MissionSheet, MissionView, PlanTools), Triggers (shared
+                "What set it off?" picker)
   Resources/    Assets, Localizable.xcstrings, PrivacyInfo.xcprivacy
 NicFreeTests/     QuitStats, CravingInsights, CatchUp, Celebration, PurchaseStore, Tone,
                   Inflection
@@ -39,7 +42,7 @@ synchronized groups. Creating a subfolder needs no Xcode bookkeeping.
 
 ## Data model
 
-Three models. All properties have defaults or are optional and there are no unique
+Four models. All properties have defaults or are optional and there are no unique
 constraints, which is what CloudKit mirroring requires.
 
 **`Habit`** — one per install. What is being quit, the weekly baseline used to estimate
@@ -55,6 +58,11 @@ so a free day costs zero interactions, no check-in is ever required, and that pr
 set it off. A slip logged from the slip sheet also writes one of these with
 `resisted: false`, so trigger analysis covers cravings that were survived *and* cravings
 that were not.
+
+**`CopingPlan`** — "when this comes up, I'll do that": a moment (a `CravingTrigger` raw value or
+their own words) and an action. Shown on the craving screen. `Habit` also carries the plan's
+answers (`expectedTriggers`, `triedBefore`, `setbacks`, `firstUseRaw`, `planStartedAt`, `planStepsDone`, `planChoices`, `planTipMinute`),
+all optional or defaulted, so the migration is additive.
 
 Enums persist as raw strings with a typed accessor. SwiftData stores `Codable` values as
 opaque blobs, which makes them unusable in `#Predicate` and awkward to mirror.
