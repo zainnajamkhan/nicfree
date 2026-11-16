@@ -28,4 +28,7 @@ done
 shoot "file://$src/header.html?w=3840&h=1646&s=560&cy=0.52" 3840 1646 "$root/header/header-3840x1646.png"
 shoot "file://$src/header.html?w=3840&h=2560&s=740&cy=0.5" 3840 2560 "$root/header/search-3840x2560.png"
 shoot "file://$src/header.html?w=5244&h=2950&s=860&cy=0.5" 5244 2950 "$root/header/universal-5244x2950.png"
+for v in a b c; do  # iOS 27 Search tab asset, three candidates
+    shoot "file://$src/search.html?v=$v" 3840 2560 "$root/header/search-$v.png"
+done
 ls "$root"/iphone-6.9 "$root"/ipad-13 "$root"/header

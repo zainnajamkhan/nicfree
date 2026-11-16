@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!--
+  NicFree App Store search results asset (iOS 27 Search tab), 3840 x 2560.
+    search.html?v=a   Home screen      "Quit vapes & pouches."
+    search.html?v=b   Craving screen   "Ride out nicotine cravings."
+    search.html?v=c   Path screen      "Free days only add up."
+  Shown at about a tenth of the size, so: one headline, one large phone, no small text.
+  Focal content sits in the centre; the sides are scenery and may be cropped.
+  Captures from tools/screenshots.sh (cap/), art from tools/store-art.sh (art/).
+-->
+<style>
+  @font-face { font-family: R; src: local("SF Pro Rounded Black"), local("SFProRounded-Black"); font-weight: 900; }
+  :root { --ink:#22302A; --leaf:#4CAF50; --green:#2E7D32; --sun:#E8A800; --sky:#1769AA; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:3840px; height:2560px; overflow:hidden; font-family:R, -apple-system, sans-serif; color:var(--ink); background:#fff; }
+  .v { position:relative; width:3840px; height:2560px; overflow:hidden; display:none; }
+  .v.on { display:block; }
+  h1 { position:absolute; top:190px; left:0; right:0; text-align:center; font-weight:900; font-size:250px; line-height:1; letter-spacing:-6px; z-index:6; white-space:nowrap; }
+  h1 em { font-style:normal; color:var(--leaf); }
+  .phone { position:absolute; left:50%; top:620px; width:1440px; transform:translateX(-50%); background:#1D2420; border-radius:220px; padding:34px;
+           box-shadow:0 80px 160px rgba(34,48,42,.28), 0 0 0 8px rgba(255,255,255,.75); z-index:5; }
+  .phone img { display:block; width:100%; border-radius:188px; }
+  .phone.island::after { content:""; position:absolute; top:76px; left:50%; transform:translateX(-50%); width:370px; height:106px; border-radius:50px; background:#000; }
+  .art { position:absolute; transform:translate(-50%,-50%); filter:drop-shadow(0 30px 40px rgba(34,48,42,.16)); z-index:3; }
+  .hill { position:absolute; border-radius:50%; z-index:2; }
+  .spark { position:absolute; transform:translate(-50%,-50%); color:var(--sun); line-height:1; z-index:4; }
+  .cloud { position:absolute; transform:translate(-50%,-50%); background:#fff; border-radius:999px; opacity:.9; z-index:1; }
+  .cloud::before, .cloud::after { content:""; position:absolute; background:#fff; border-radius:50%; }
+  .cloud::before { width:45%; height:160%; left:15%; top:-75%; }
+  .cloud::after { width:35%; height:130%; left:48%; top:-55%; }
+  .ring { position:absolute; border-radius:50%; transform:translate(-50%,-50%); z-index:1; }
+</style></head>
+<body>
+
+<!-- A. What it is: the home screen, in the sprout meadow of the product page header -->
+<div class="v" id="a" style="background:linear-gradient(180deg, #FFF0C2 0%, #FFF7E2 30%, #F1FAF2 62%, #E9F5EA 100%);">
+  <h1>Quit vapes <em>&amp; pouches.</em></h1>
+  <div class="phone island" style="top:600px;"><img src="cap/iphone-01-home.png" style="margin-top:0;"></div>
+  <div id="meadowA"></div>
+</div>
+
+<!-- B. The craving button: breathing circle on the craving screen's own sky blue -->
+<div class="v" id="b" style="background:linear-gradient(180deg, #EAF6FD 0%, #D9EEFB 100%);">
+  <h1 style="font-size:212px; letter-spacing:-5px; top:210px;">Ride out <em style="color:var(--sky);">nicotine cravings.</em></h1>
+  <div class="ring" style="left:1920px; top:1700px; width:3000px; height:3000px; background:radial-gradient(circle, rgba(170,219,246,.55) 0, rgba(170,219,246,.25) 40%, rgba(170,219,246,0) 66%);"></div>
+  <div class="phone" style="top:600px;"><img src="cap/iphone-02-craving.png"></div>
+  <div id="meadowB"></div>
+</div>
+
+<!-- C. The hero number: free days, with the sprout growing beside it -->
+<div class="v" id="c" style="background:radial-gradient(circle at 50% 62%, #DDF3E2 0, #EEF8F0 40%, #FFFFFF 78%);">
+  <h1>Free days <em>only add up.</em></h1>
+  <div class="phone" style="top:600px;"><img src="cap/iphone-03-path.png"></div>
+  <div id="meadowC"></div>
+</div>
+
+<script>
+  const v = new URLSearchParams(location.search).get("v") || "a";
+  document.getElementById(v).classList.add("on");
+
+  function add(id, html) { document.getElementById(id).insertAdjacentHTML("beforeend", html); }
+  function hills(id, colours) {
+    [[-300,1900,1900,900,colours[0]],[2240,1850,1900,900,colours[0]],[-500,2150,2100,900,colours[1]],[2240,2120,2200,900,colours[1]]]
+      .forEach(([x,y,w,h,c]) => add(id, `<div class="hill" style="left:${x}px; top:${y}px; width:${w}px; height:${h}px; background:${c};"></div>`));
+  }
+  function sprout(id, img, x, y, w, r) {
+    add(id, `<div class="hill" style="left:${x - w*0.38}px; top:${y + w*0.4}px; width:${w*0.76}px; height:${w*0.14}px; background:rgba(46,125,50,.18); z-index:2;"></div>`);
+    add(id, `<img class="art" src="art/${img}.png" style="left:${x}px; top:${y}px; width:${w}px; transform:translate(-50%,-50%) rotate(${r}deg);">`);
+  }
+  function sparks(id, list) { list.forEach(([x,y,s]) => add(id, `<div class="spark" style="left:${x}px; top:${y}px; font-size:${s}px;">✦</div>`)); }
+  function clouds(id, list) { list.forEach(([x,y,w]) => add(id, `<div class="cloud" style="left:${x}px; top:${y}px; width:${w}px; height:${w*0.32}px;"></div>`)); }
+
+  // A: young sprouts on the left, grown ones on the right, as in the product page header.
+  clouds("meadowA", [[420,820,420],[3440,760,480]]);
+  hills("meadowA", ["#C2E6C8","#A6D8AF"]);
+  sprout("meadowA", "sprout-3", 420, 1720, 400, -3);
+  sprout("meadowA", "sprout-14", 860, 1560, 500, -4);
+  sprout("meadowA", "sprout-90", 2990, 1560, 520, 4);
+  sprout("meadowA", "sprout-365", 3430, 1720, 500, 3);
+  sparks("meadowA", [[1000,1000,120],[2860,1050,140],[260,1280,90],[3600,1260,100]]);
+
+  // B: a quiet scene; one bloomed sprout each side keeps it NicFree.
+  hills("meadowB", ["#CDE7F6","#B7DCF2"]);
+  clouds("meadowB", [[560,900,520],[3300,820,560],[700,1350,320],[3150,1380,360]]);
+  sprout("meadowB", "sprout-30", 640, 1720, 560, -4);
+  sprout("meadowB", "sprout-60", 3200, 1720, 580, 4);
+
+  // C: the sprout grows left to right, ending golden at a year.
+  hills("meadowC", ["#CFEBD3","#A6D8AF"]);
+  sprout("meadowC", "sprout-0", 360, 1820, 340, -3);
+  sprout("meadowC", "sprout-7", 820, 1640, 460, -4);
+  sprout("meadowC", "sprout-180", 3010, 1640, 480, 4);
+  add("meadowC", `<div class="ring" style="left:3460px; top:1560px; width:1000px; height:1100px; background:radial-gradient(circle, rgba(242,193,75,.55) 0, rgba(255,224,150,.25) 38%, rgba(255,240,194,0) 66%);"></div>`);
+  sprout("meadowC", "sprout-365", 3480, 1600, 560, 3);
+  sparks("meadowC", [[3100,1120,110],[3740,1250,90],[1000,1140,100],[240,1420,80]]);
+</script>
+</body></html>
