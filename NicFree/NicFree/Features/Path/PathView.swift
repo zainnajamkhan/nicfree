@@ -301,5 +301,5 @@ struct PathView: View {
 
 #Preview {
     PathView()
-        .modelContainer(for: [Habit.self, DayRecord.self, CravingEvent.self], inMemory: true)
+        .modelContainer(for: [Habit.self, DayRecord.self, CravingEvent.self, CopingPlan.self], inMemory: true)
 }

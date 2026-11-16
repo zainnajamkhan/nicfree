@@ -31,6 +31,11 @@ struct CravingView: View {
     @State private var startedAt = Date()
     @State private var phase: Phase = .riding
     @State private var reason: String?
+    /// The note they wrote in the plan for this moment, shown in place of a reason half the time.
+    @State private var showsNote = false
+    @Query private var plans: [CopingPlan]
+    /// One of their own plans, chosen once per session like the reason.
+    @State private var plan: CopingPlan?
     @State private var trigger: String?
     @State private var heldOutSeconds = 0
     /// Fetched when the screen opens, so Done never waits on the system. The first request
@@ -71,6 +76,11 @@ struct CravingView: View {
             // One reason for the whole session. Rotating text at someone trying to calm
             // down is noise.
             reason = habit.reasons.randomElement()
+            plan = plans.randomElement()
+            if let note = habit.planChoices["note"], !note.isEmpty {
+                showsNote = reason == nil || Bool.random()
+                if showsNote { reason = note }
+            }
         }
     }
 
@@ -84,9 +94,33 @@ struct CravingView: View {
 
             if let reason {
                 VStack(alignment: .leading, spacing: Space.xs) {
-                    SectionLabel("Your reason")
+                    if showsNote {
+                        SectionLabel("A note from you")
+                    } else {
+                        SectionLabel("Your reason")
+                    }
                     Text(verbatim: "“\(reason)”")
                         .font(Typeface.voice)
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: big ? 640 : .infinity, alignment: .leading)
+                .padding(Space.m)
+                .background(Palette.ground, in: RoundedRectangle(cornerRadius: Radius.card))
+                .overlay(
+                    RoundedRectangle(cornerRadius: Radius.card)
+                        .strokeBorder(Palette.calmRing, lineWidth: 2)
+                )
+            }
+
+            if let plan {
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    SectionLabel("Your plan")
+                    Text(PlanContent.momentName(plan.triggerRaw))
+                        .font(Typeface.label)
+                        .foregroundStyle(Palette.inkFaint)
+                    Text(plan.action)
+                        .font(Typeface.voiceSmall)
                         .foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }

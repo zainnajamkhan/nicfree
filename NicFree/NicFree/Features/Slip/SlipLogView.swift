@@ -21,10 +21,14 @@ struct SlipLogView: View {
 
     let existing: DayRecord?
     let day: Date
+    /// From the "another free day" card: open on Yesterday.
+    var startOnYesterday = false
 
-    /// Today, or yesterday for a slip from last night. Only a new slip chooses; an existing
-    /// one keeps its day.
+    /// Today, yesterday, or any earlier day since the quit date, for someone filling in a
+    /// day they missed. Only a new slip chooses; an existing one keeps its day.
     @State private var chosenDay: Date?
+    /// "Another day" is open, showing the calendar.
+    @State private var pickingEarlier = false
     @State private var intensity: UsageIntensity?
     @State private var trigger: String?
     @State private var outcome: Outcome?
@@ -41,7 +45,7 @@ struct SlipLogView: View {
             }
         }
         .onAppear {
-            chosenDay = day
+            chosenDay = startOnYesterday && canChooseYesterday ? yesterday : day
             intensity = existing?.intensity
             trigger = linkedCraving?.triggerRaw
         }
@@ -59,10 +63,27 @@ struct SlipLogView: View {
         Calendar.current.date(byAdding: .day, value: -1, to: day)
     }
 
+    private var quitDay: Date? {
+        habits.first.map { Calendar.current.startOfDay(for: $0.quitStartedAt) }
+    }
+
     /// Yesterday is offered only if the quit date reaches back that far.
     private var canChooseYesterday: Bool {
-        guard existing == nil, let yesterday, let quit = habits.first?.quitStartedAt else { return false }
-        return yesterday >= Calendar.current.startOfDay(for: quit)
+        guard existing == nil, let yesterday, let quitDay else { return false }
+        return yesterday >= quitDay
+    }
+
+    /// Any earlier day is offered once the quit date is two or more days back.
+    private var canChooseEarlier: Bool {
+        guard canChooseYesterday, let yesterday, let quitDay else { return false }
+        return quitDay < yesterday
+    }
+
+    private var earlierDay: Binding<Date> {
+        Binding(
+            get: { selectedDay },
+            set: { chosenDay = Calendar.current.startOfDay(for: $0) }
+        )
     }
 
     /// The craving a slip wrote when it was logged: the one that ended in use on the same
@@ -107,8 +128,30 @@ struct SlipLogView: View {
                 VStack(alignment: .leading, spacing: Space.m) {
                     SectionLabel("When?")
                     FlowLayout {
-                        Chip(String(localized: "Today"), isOn: selectedDay == day) { chosenDay = day }
-                        Chip(String(localized: "Yesterday"), isOn: selectedDay == yesterday) { chosenDay = yesterday }
+                        Chip(String(localized: "Today"), isOn: !pickingEarlier && selectedDay == day) {
+                            pickingEarlier = false
+                            chosenDay = day
+                        }
+                        Chip(String(localized: "Yesterday"), isOn: !pickingEarlier && selectedDay == yesterday) {
+                            pickingEarlier = false
+                            chosenDay = yesterday
+                        }
+                        if canChooseEarlier {
+                            Chip(String(localized: "Another day"), isOn: pickingEarlier) {
+                                pickingEarlier = true
+                                if let before = Calendar.current.date(byAdding: .day, value: -1, to: yesterday) {
+                                    chosenDay = before
+                                }
+                            }
+                        }
+                    }
+                    if pickingEarlier, let quitDay {
+                        DatePicker("Day", selection: earlierDay, in: quitDay...day, displayedComponents: .date)
+                            .datePickerStyle(.graphical)
+                            .labelsHidden()
+                            .tint(Palette.accent)
+                            .padding(Space.s)
+                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.card))
                     }
                 }
                 .padding(.top, Space.xl)
@@ -149,6 +192,20 @@ struct SlipLogView: View {
                      : "That day counts as a free day again.")
                     .font(Typeface.title)
                     .foregroundStyle(Palette.accent)
+
+                // What they decided, on a calmer day, to do right after one.
+                if outcome == .saved, let next = habits.first?.planChoices["slip-plan"], !next.isEmpty {
+                    VStack(spacing: Space.xs) {
+                        SectionLabel("Your next step")
+                        Text(next)
+                            .font(Typeface.voice)
+                            .foregroundStyle(Palette.ink)
+                    }
+                    .padding(Space.m)
+                    .frame(maxWidth: .infinity)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.card))
+                    .padding(.top, Space.m)
+                }
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
@@ -169,7 +226,7 @@ struct SlipLogView: View {
                 context.insert(CravingEvent(occurredAt: momentOnDay, resisted: false, triggerRaw: trigger))
             }
         } else if let sameDay = records.first(where: { $0.day == selectedDay }) {
-            // Yesterday already has a slip: add to it rather than writing a second record.
+            // That day already has a slip: add to it rather than writing a second record.
             sameDay.intensity = intensity
             if trigger != nil {
                 context.insert(
@@ -214,5 +271,5 @@ struct SlipLogView: View {
 
 #Preview {
     SlipLogView(existing: nil, day: Calendar.current.startOfDay(for: Date()))
-        .modelContainer(for: [Habit.self, DayRecord.self, CravingEvent.self], inMemory: true)
+        .modelContainer(for: [Habit.self, DayRecord.self, CravingEvent.self, CopingPlan.self], inMemory: true)
 }

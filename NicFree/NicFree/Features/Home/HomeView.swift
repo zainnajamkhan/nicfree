@@ -20,6 +20,8 @@ struct HomeView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.requestReview) private var requestReview
     @Environment(\.modelContext) private var context
+    @Environment(PurchaseStore.self) private var store
+    @Environment(LaunchRouter.self) private var router
     @Query private var habits: [Habit]
     @Query(sort: \DayRecord.day, order: .reverse) private var usedDays: [DayRecord]
     @Query(sort: \CravingEvent.occurredAt) private var cravings: [CravingEvent]
@@ -32,6 +34,11 @@ struct HomeView: View {
     /// with the previous, empty list of days ("Any nicotine since ?").
     @State private var catchUp: CatchUpPrompt?
     @State private var celebration: CelebrationMoment?
+    /// The inline "another free day" card. Dismissed by tapping its cross, never a takeover.
+    @State private var freeDayNote: FreeDayNote?
+    @State private var slipForYesterday = false
+    @State private var planRoute: PlanRoute?
+    @State private var showingPaywall = false
 
     private var habit: Habit? { habits.first }
 
@@ -79,10 +86,14 @@ struct HomeView: View {
         .sheet(isPresented: $showingSettings) {
             if let habit { SettingsView(habit: habit) }
         }
-        .sheet(isPresented: $loggingSlip) {
-            SlipLogView(existing: todaysRecord, day: today)
+        .sheet(isPresented: $loggingSlip, onDismiss: { slipForYesterday = false }) {
+            SlipLogView(existing: slipForYesterday ? nil : todaysRecord, day: today, startOnYesterday: slipForYesterday)
                 .presentationDetents([.medium, .large])
         }
+        .sheet(item: $planRoute) { route in
+            if let habit { MissionSheet(habit: habit, stepID: route.stepID) }
+        }
+        .sheet(isPresented: $showingPaywall) { PaywallView() }
         .fullScreenCover(isPresented: $showingCraving, onDismiss: {
             if pendingSlip {
                 pendingSlip = false
@@ -117,6 +128,22 @@ struct HomeView: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { checkForMissedDays() }
         }
+        // The Lock Screen widget, Control Centre and the Action Button all land here.
+        .onChange(of: router.pendingCraving, initial: true) { _, pending in
+            guard pending else { return }
+            router.pendingCraving = false
+            showingCraving = true
+        }
+        .task(id: planKey) {
+            guard let habit else { return }
+            await PlanTipScheduler.update(
+                minuteOfDay: habit.planTipMinute,
+                profile: habit.planProfile,
+                planStartedAt: habit.planStartedAt,
+                quitDay: habit.quitStartedAt,
+                unlocked: store.isUnlocked
+            )
+        }
         // The widget's copy of the record, rewritten whenever the record changes.
         .task(id: widgetSnapshot) {
             guard let widgetSnapshot, widgetSnapshot.save() else { return }
@@ -126,7 +153,8 @@ struct HomeView: View {
             guard let stats else { return }
             await MilestoneScheduler.reschedule(
                 finishedFreeDays: stats.finishedFreeDays,
-                todayUsed: stats.todayIsUsed
+                todayUsed: stats.todayIsUsed,
+                startsInDays: stats.daysUntilQuitDay
             )
         }
     }
@@ -139,7 +167,14 @@ struct HomeView: View {
     /// Changes whenever the milestone schedule has to be rebuilt.
     private var scheduleKey: String {
         guard let stats else { return "none" }
-        return "\(stats.finishedFreeDays)-\(stats.todayIsUsed)"
+        return "\(stats.finishedFreeDays)-\(stats.todayIsUsed)-\(stats.daysUntilQuitDay)"
+    }
+
+    /// Changes whenever the morning tips have to be rebuilt.
+    private var planKey: String {
+        guard let habit else { return "none" }
+        let started = habit.planStartedAt?.timeIntervalSince1970 ?? 0
+        return "\(habit.planTipMinute ?? -1)-\(store.isUnlocked)-\(started)-\(habit.quitStartedAt.timeIntervalSince1970)-\(habit.expectedTriggers)-\(habit.triedBefore ?? false)-\(habit.setbacks)-\(habit.firstUseRaw ?? "")-\(today.timeIntervalSince1970)"
     }
 
     // MARK: - Layouts
@@ -150,7 +185,11 @@ struct HomeView: View {
             VStack(spacing: Space.m) {
                 if storeIsTemporary { temporaryStoreNotice }
                 chips(stats: stats, habit: habit)
+                if let freeDayNote, !sproutIsThirsty, todaysRecord == nil { freeDayCard(freeDayNote) }
                 sproutCard(stats: stats, habit: habit, sproutHeight: 180)
+                PlanCard(habit: habit) { step, isOpen in
+                    if isOpen { planRoute = PlanRoute(stepID: step.id) } else { showingPaywall = true }
+                }
                 WeekRow(stats: stats, usedDays: Set(usedDays.map(\.day)))
             }
             .padding(.top, Space.m)
@@ -176,6 +215,10 @@ struct HomeView: View {
 
                         VStack(spacing: Space.l) {
                             chips(stats: stats, habit: habit)
+                            if let freeDayNote, !sproutIsThirsty, todaysRecord == nil { freeDayCard(freeDayNote) }
+                            PlanCard(habit: habit) { step, isOpen in
+                                if isOpen { planRoute = PlanRoute(stepID: step.id) } else { showingPaywall = true }
+                            }
                             WeekRow(stats: stats, usedDays: Set(usedDays.map(\.day)))
                                 .padding(Space.m)
                                 .overlay(
@@ -248,11 +291,19 @@ struct HomeView: View {
             usedDays: Set(usedDays.map(\.day))
         )
         habit.lastCelebratedThrough = yesterday
-        guard gained > 0, Celebration.isEnabled else { return }
+        guard gained > 0 else { return }
 
         let total = stats.lifetimeFreeDays
         let from = max(0, total - gained)
-        celebration = CelebrationMoment(from: from, to: total, milestone: Celebration.milestone(from: from, to: total))
+        let milestone = Celebration.milestone(from: from, to: total)
+
+        if Celebration.isEnabled {
+            celebration = CelebrationMoment(from: from, to: total, milestone: milestone)
+        } else if !usedDays.contains(where: { $0.day == yesterday }) {
+            // A card on Home rather than a takeover, and only when yesterday itself was free,
+            // so it can never sit beside a slip it would read as mockery of.
+            freeDayNote = FreeDayNote(gained: gained, milestone: milestone)
+        }
     }
 
     // MARK: - Review
@@ -329,10 +380,15 @@ struct HomeView: View {
     /// `sproutHeight` nil lets the sprout fill whatever room the card has.
     private func sproutCard(stats: QuitStats, habit: Habit, sproutHeight: CGFloat?) -> some View {
         let free = stats.lifetimeFreeDays
-        let line = sproutIsThirsty
+        let line = !stats.hasStarted
+            ? String(localized: "Your quit day’s coming up. Today’s a good day to get ready.")
+            : sproutIsThirsty
             ? String(localized: "Your sprout’s a bit thirsty. A free day will perk it up.")
             : ObservationEngine.daily(stats: stats, habit: habit, cravings: insights)?.text
-                ?? String(inflecting: "^[\(free) free day](inflect: true), and that number only goes up.")
+                // The first day has nothing finished yet, so it reads as a day, not as a total.
+                ?? (free == 1 && stats.finishedFreeDays == 0
+                    ? String(localized: "Day 1. Every free day adds to your total.")
+                    : String(inflecting: "^[\(free) free day](inflect: true), and that number only goes up."))
 
         return VStack(spacing: Space.m) {
             Text(line)
@@ -365,6 +421,45 @@ struct HomeView: View {
             RoundedRectangle(cornerRadius: Radius.card)
                 .strokeBorder(Palette.hairline, lineWidth: 2)
         )
+    }
+
+    private func freeDayCard(_ note: FreeDayNote) -> some View {
+        HStack(alignment: .top, spacing: Space.m) {
+            Image(systemName: "leaf.fill")
+                .font(.title3.weight(.bold))
+                .foregroundStyle(Palette.accent)
+                .frame(width: 28)
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text(note.title)
+                    .font(.system(.body, design: .rounded, weight: .heavy))
+                    .foregroundStyle(Palette.ink)
+                Button {
+                    slipForYesterday = true
+                    loggingSlip = true
+                } label: {
+                    Text("Log a slip for yesterday")
+                        .font(Typeface.row)
+                        .foregroundStyle(Palette.inkSoft)
+                        .frame(minHeight: 44, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+            }
+            Spacer(minLength: 0)
+            Button {
+                withAnimation(.smooth) { freeDayNote = nil }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.callout.weight(.bold))
+                    .foregroundStyle(Palette.inkSoft)
+                    .frame(width: 44, height: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Dismiss")
+        }
+        .padding(.leading, Space.m + 4)
+        .padding(.vertical, Space.xs)
+        .background(Palette.accentQuiet, in: RoundedRectangle(cornerRadius: Radius.card))
+        .accessibilityIdentifier("freeDayCard")
     }
 
     private func nextMilestone(free: Int, next: Int) -> some View {
@@ -418,6 +513,22 @@ struct HomeView: View {
             }
             .buttonStyle(.plain)
         }
+    }
+}
+
+private struct PlanRoute: Identifiable {
+    let id = UUID()
+    let stepID: String
+}
+
+/// What the inline card says. Yesterday was free, so this is the one place cheer is allowed.
+private struct FreeDayNote {
+    let gained: Int
+    let milestone: Int?
+
+    var title: String {
+        if let milestone { return MilestoneScheduler.title(for: milestone) }
+        return gained == 1 ? String(localized: "Another free day!") : String(localized: "More free days!")
     }
 }
 
@@ -531,5 +642,7 @@ struct LeafProgressStyle: ProgressViewStyle {
 
 #Preview {
     HomeView()
-        .modelContainer(for: [Habit.self, DayRecord.self, CravingEvent.self], inMemory: true)
+        .environment(PurchaseStore())
+        .environment(LaunchRouter.shared)
+        .modelContainer(for: [Habit.self, DayRecord.self, CravingEvent.self, CopingPlan.self], inMemory: true)
 }

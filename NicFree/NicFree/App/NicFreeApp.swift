@@ -28,7 +28,9 @@ struct NicFreeApp: App {
         WindowGroup {
             RootView()
                 .environment(store)
+                .environment(LaunchRouter.shared)
                 .environment(\.storeIsTemporary, storeIsTemporary)
+                .onOpenURL { LaunchRouter.shared.handle($0) }
                 .preferredColorScheme(Self.forcedScheme)
                 .task {
                     // When the app is only hosting unit tests, the purchase test owns StoreKit.
@@ -58,7 +60,7 @@ struct NicFreeApp: App {
     /// CloudKit is intentionally absent until the developer account is active. It is
     /// added as a mirror in slice 5, never as the source of truth.
     private static func makeContainer() -> (ModelContainer, isTemporary: Bool) {
-        let schema = Schema([Habit.self, DayRecord.self, CravingEvent.self])
+        let schema = Schema([Habit.self, DayRecord.self, CravingEvent.self, CopingPlan.self])
 
         let onDisk = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         #if DEBUG

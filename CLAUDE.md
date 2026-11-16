@@ -104,7 +104,7 @@ Breaking any of these breaks the product, not just a screen.
   `-simulateDamagedStore`, `-forceDarkForUITests`, `-seedScreenshotData`,
   `-unlockForScreenshots`, `-simulateAwayForUITests`, `-celebrateForUITests`,
   `-celebrateMilestoneForUITests`, `-thirstyForUITests` (the last three with
-  `-seedScreenshotData`). Settings has
+  `-seedScreenshotData`), `-planDayForUITests N` (starts the plan N days in). Settings has
   DEBUG-only "Unlock everything" and celebration preview buttons.
 - The project uses **file system synchronized groups**: folder location *is* target
   membership. Put a file in the right folder and it is in the right target. Never edit

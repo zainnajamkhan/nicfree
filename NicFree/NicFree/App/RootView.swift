@@ -77,5 +77,6 @@ private struct MainTabs: View {
 #Preview {
     RootView()
         .environment(PurchaseStore())
-        .modelContainer(for: [Habit.self, DayRecord.self, CravingEvent.self], inMemory: true)
+        .environment(LaunchRouter.shared)
+        .modelContainer(for: [Habit.self, DayRecord.self, CravingEvent.self, CopingPlan.self], inMemory: true)
 }

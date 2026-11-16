@@ -23,6 +23,7 @@ struct SettingsView: View {
     @State private var weeklySpend: Double?
     @State private var notifications: UNAuthorizationStatus = .notDetermined
     @State private var reminderNote: String?
+    @State private var showingPlan = false
     /// "" follows the iPhone.
     @State private var language = AppLanguage.chosen ?? ""
     #if DEBUG
@@ -38,6 +39,7 @@ struct SettingsView: View {
             List {
                 reasonsSection
                 useSection
+                if habit.planStartedAt != nil { planSection }
                 notificationsSection
                 languageSection
                 aboutSection
@@ -61,6 +63,9 @@ struct SettingsView: View {
             }
         }
         .tint(Palette.accent)
+        // On the stack, not on the plan's Section: a sheet hung off a List row is torn down
+        // with the row, which dismissed Settings along with it.
+        .sheet(isPresented: $showingPlan) { PlanView(habit: habit) }
         .onAppear(perform: load)
         .onDisappear(perform: saveReasons)
         .task(id: scenePhase) {
@@ -81,6 +86,74 @@ struct SettingsView: View {
         } footer: {
             Text("You’ll see one of these each time a craving hits.")
         }
+    }
+
+    private var planSection: some View {
+        Section {
+            Button("Open my plan") { showingPlan = true }
+
+            Toggle("Morning tip", isOn: planTipOn)
+            if habit.planTipMinute != nil {
+                DatePicker("Time", selection: planTipTime, displayedComponents: .hourAndMinute)
+            }
+
+            VStack(alignment: .leading, spacing: Space.s) {
+                Text("When I want one").foregroundStyle(Palette.inkSoft)
+                FlowLayout {
+                    ForEach(CravingTrigger.allCases, id: \.self) { trigger in
+                        Chip(String(localized: trigger.title), isOn: habit.expectedTriggers.contains(trigger.rawValue)) {
+                            if let index = habit.expectedTriggers.firstIndex(of: trigger.rawValue) {
+                                habit.expectedTriggers.remove(at: index)
+                            } else if habit.expectedTriggers.count < 3 {
+                                habit.expectedTriggers.append(trigger.rawValue)
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.vertical, Space.xs)
+        } header: {
+            SectionLabel("Your plan")
+        } footer: {
+            Text("Pick up to three moments. Your plan builds its steps around them, strongest first. The morning tip is one note a day, and it’s off unless you turn it on.")
+        }
+    }
+
+    private var planTipOn: Binding<Bool> {
+        Binding(
+            get: { habit.planTipMinute != nil },
+            set: { on in
+                reminderNote = nil
+                guard on else {
+                    habit.planTipMinute = nil
+                    return
+                }
+                Task {
+                    if await MilestoneScheduler.authorizationStatus() == .notDetermined {
+                        _ = await MilestoneScheduler.requestAuthorization()
+                    }
+                    notifications = await MilestoneScheduler.authorizationStatus()
+                    guard notifications == .authorized || notifications == .provisional else {
+                        reminderNote = String(localized: "Notifications are off. Turn them on in iPhone Settings first.")
+                        return
+                    }
+                    habit.planTipMinute = PlanTipScheduler.defaultMinute
+                }
+            }
+        )
+    }
+
+    private var planTipTime: Binding<Date> {
+        Binding(
+            get: {
+                let minute = habit.planTipMinute ?? PlanTipScheduler.defaultMinute
+                return Calendar.current.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: Date()) ?? Date()
+            },
+            set: { date in
+                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+                habit.planTipMinute = (parts.hour ?? 9) * 60 + (parts.minute ?? 0)
+            }
+        )
     }
 
     private var useSection: some View {
@@ -210,11 +283,27 @@ struct SettingsView: View {
         Button("Growing") { SproutHaptics.grow(duration: 0.9) }
     }
 
+    /// Moves the plan (and the quit day with it) so that today is day N, to open any mission.
+    private var planDayStepper: some View {
+        let day = Binding<Int>(
+            get: { min(QuitPlan.length, max(1, habit.daysSincePlanStarted + 1)) },
+            set: { day in
+                let start = Calendar.current.date(byAdding: .day, value: 1 - day, to: Calendar.current.startOfDay(for: Date()))
+                habit.planStartedAt = start
+                habit.quitStartedAt = start ?? habit.quitStartedAt
+            }
+        )
+        return Stepper(value: day, in: 1...QuitPlan.length) {
+            Text(verbatim: "Plan day: \(day.wrappedValue)")
+        }
+    }
+
     private var debugSection: some View {
         @Bindable var store = store
         return Section {
             Toggle("Unlock everything", isOn: $store.debugUnlocked)
             Toggle("Start from onboarding every launch", isOn: $startFresh)
+            planDayStepper
             hapticLab
             Button("Preview a free day celebration") {
                 previewCelebration = CelebrationMoment(from: 12, to: 13, milestone: nil)

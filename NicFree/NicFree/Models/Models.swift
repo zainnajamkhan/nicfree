@@ -146,6 +146,35 @@ final class Habit {
     /// The last sprout stage already shown growing on Home. Nil until Home first looks.
     var sproutStageSeen: Int?
 
+    // MARK: The guided plan (added 2026-11-13; all optional or defaulted, so additive)
+
+    /// The moments they expect cravings, picked in onboarding, most important first.
+    /// `CravingTrigger` raw values. Empty for anyone who joined before the plan existed.
+    var expectedTriggers: [String] = []
+
+    /// Whether they've tried to stop before. Nil means not asked yet.
+    var triedBefore: Bool?
+
+    /// The day the 14-day plan's day 1 falls on. Their quit day when that's still ahead,
+    /// otherwise the day they set the plan up. Nil until then.
+    var planStartedAt: Date?
+
+    /// `QuitPlan.Step` ids they've finished.
+    var planStepsDone: [String] = []
+
+    /// The opt-in daily plan tip, as minutes after midnight. Nil means off, the default.
+    var planTipMinute: Int?
+
+    /// How soon after waking they first use. A `QuitPlan.FirstUse` raw value; nil if not asked.
+    var firstUseRaw: String?
+
+    /// What got in the way last time, for someone who tried before. `QuitPlan.Setback` raw values.
+    var setbacks: [String] = []
+
+    /// What they picked or wrote inside plan missions, by mission id: a slip plan, a line
+    /// for when someone offers, a money goal, a note for the hardest moment.
+    var planChoices: [String: String] = [:]
+
     init(
         form: NicotineForm = .vape,
         unit: ConsumptionUnit = .disposable,
@@ -179,6 +208,28 @@ final class Habit {
     var baselineUnitsPerDay: Double { baselineUnitsPerWeek / 7 }
     var baselineDailyCost: Double { baselineUnitsPerDay * costPerUnit }
     var baselineDailyNicotineMg: Double { baselineUnitsPerDay * nicotineMgPerUnit }
+}
+
+// MARK: - Coping plan
+
+/// "When this comes up, I'll do that." Written during the guided plan, in their own words
+/// or picked from suggestions, and shown back during a craving.
+@Model
+final class CopingPlan {
+    /// A `CravingTrigger` raw value.
+    var triggerRaw: String = CravingTrigger.routine.rawValue
+    var action: String = ""
+    var createdAt: Date = Date()
+
+    init(trigger: String, action: String, createdAt: Date = Date()) {
+        self.triggerRaw = trigger
+        self.action = action
+        self.createdAt = createdAt
+    }
+
+    var trigger: CravingTrigger? {
+        CravingTrigger(rawValue: triggerRaw)
+    }
 }
 
 // MARK: - Day record
