@@ -37,6 +37,72 @@ final class NicFreeUITests: XCTestCase {
         button.tap()
     }
 
+    /// Like `tap`, but scrolls the button clear of the pinned Continue button first. At the largest
+    /// text size an option row can sit underneath it, and a tap there lands on Continue instead.
+    private func tapClear(_ app: XCUIApplication, _ label: String, file: StaticString = #filePath, line: UInt = #line) {
+        let button = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", label)).firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "No button labelled \(label)", file: file, line: line)
+        let pinned = app.buttons["CONTINUE"]
+        for _ in 0..<4 where !button.isHittable || (pinned.exists && button.frame.intersects(pinned.frame)) { app.swipeUp() }
+        button.tap()
+    }
+
+    /// The whole label, ignoring case. "Done" also appears inside the Home plan card's label once
+    /// a step is ticked, so a substring match would find the card instead of the button.
+    private func tapExact(_ app: XCUIApplication, _ label: String, file: StaticString = #filePath, line: UInt = #line) {
+        let button = app.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "No button labelled \(label)", file: file, line: line)
+        button.tap()
+    }
+
+    private func see(_ app: XCUIApplication, _ text: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 5), "Expected \(text)", file: file, line: line)
+    }
+
+    /// Onboarding with defaults and the given answers, stopping on the plan screen.
+    private func onboard(
+        _ app: XCUIApplication,
+        firstUse: String? = nil,
+        moments: [String] = ["Stress"],
+        coming: Bool = false,
+        setback: String? = nil,
+        file: StaticString = #filePath, line: UInt = #line
+    ) {
+        see(app, "What do you use?", file: file, line: line)
+        tap(app, "Nicotine pouches")
+        tap(app, "Continue")
+        see(app, "How many pouches a day?", file: file, line: line)
+        tap(app, "Continue")
+        see(app, "How soon after waking do you have your first?", file: file, line: line)
+        if let firstUse { tapClear(app, firstUse) }
+        tap(app, "Continue")
+        see(app, "When do you want one most?", file: file, line: line)
+        for moment in moments { tap(app, moment) }
+        tap(app, "Continue")
+        see(app, "When’s your quit day?", file: file, line: line)
+        if coming {
+            tap(app, "A day coming up")
+            snap("quit day ahead")
+            tap(app, "Continue")
+        } else {
+            tap(app, "Today")
+            tap(app, "Continue")
+        }
+        see(app, "Have you tried to stop before?", file: file, line: line)
+        if let setback {
+            tap(app, "Yes, I have")
+            tap(app, setback)
+            tap(app, "Continue")
+        } else {
+            tap(app, "No, this is my first time")
+            tap(app, "Continue")
+        }
+        see(app, "Why are you stopping?", file: file, line: line)
+        tap(app, "Continue")
+        see(app, "What do you spend on pouches a week?", file: file, line: line)
+        tap(app, "Skip")
+    }
+
     /// A store that will not open must say so, not fall silently into onboarding.
     @MainActor
     func testDamagedStoreIsExplained() throws {
@@ -56,6 +122,89 @@ final class NicFreeUITests: XCTestCase {
         app.launchArguments = ["-freshStoreForUITests"]
         app.launch()
         try firstRun(app)
+    }
+
+    /// Someone who hasn't stopped yet picks a day ahead: no free days are counted, Home says
+    /// they're getting ready, and the first plan step is one to do beforehand.
+    @MainActor
+    func testQuitDayAheadStartsInGettingReady() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-freshStoreForUITests"]
+        app.launch()
+
+        onboard(app, coming: true, setback: "Stress")
+        see(app, "Here’s your plan")
+        XCTAssertTrue(app.staticTexts["Until your quit day, one small step a day to get ready."].exists)
+        snap("plan getting ready")
+        tap(app, "Let’s go!")
+        tap(app, "Not now")
+
+        XCTAssertTrue(app.staticTexts["Your quit day’s coming up. Today’s a good day to get ready."].waitForExistence(timeout: 5))
+        let total = app.descendants(matching: .any)["Free days, all time"]
+        XCTAssertEqual(Int(total.value as? String ?? ""), 0, "Nothing counts as free before the quit day")
+        let planCard = app.descendants(matching: .any)["planCard"]
+        XCTAssertTrue(planCard.waitForExistence(timeout: 5))
+        XCTAssertTrue(planCard.label.localizedCaseInsensitiveContains("Getting ready"))
+        snap("home getting ready")
+    }
+
+    /// Later days of the plan are listed but can't be opened before their day, and nothing on
+    /// the list says a step was missed.
+    @MainActor
+    func testPlanListHoldsLaterDaysUntilTheirDay() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-freshStoreForUITests"]
+        app.launch()
+
+        onboard(app)
+        tap(app, "Let’s go!")
+        tap(app, "Not now")
+
+        let planCard = app.descendants(matching: .any)["planCard"]
+        XCTAssertTrue(planCard.waitForExistence(timeout: 5))
+        planCard.tap()
+        XCTAssertTrue(app.staticTexts["The one rule: not one"].waitForExistence(timeout: 5))
+        tap(app, "All 14 days")
+        XCTAssertTrue(app.navigationBars["Your plan"].waitForExistence(timeout: 5))
+        // Days after today aren't open yet, and days 4 to 14 wait behind the unlock.
+        XCTAssertTrue(app.staticTexts["Opens on day 2"].exists)
+        XCTAssertTrue(app.staticTexts["The rest of your 14 days are part of the unlock"].exists)
+        snap("plan path locked")
+        app.buttons["Close"].firstMatch.tap()
+        XCTAssertTrue(planCard.waitForExistence(timeout: 5), "Closing goes straight back to Home")
+    }
+
+    /// A walk through the plan for review: the path and a few missions, snapped. Day 14, with
+    /// the unlock, so every mission can be opened.
+    @MainActor
+    func testPlanMissionsTour() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-freshStoreForUITests", "-unlockForScreenshots", "-planDayForUITests", "14"]
+        app.launch()
+
+        onboard(app, firstUse: "Within 5 minutes", moments: ["Stress", "Drinking"], setback: "One turned into more")
+        see(app, "Here’s your plan")
+        snap("plan summary")
+        tap(app, "Let’s go!")
+
+        let planCard = app.descendants(matching: .any)["planCard"]
+        XCTAssertTrue(planCard.waitForExistence(timeout: 5))
+        planCard.tap()
+        tap(app, "All 14 days")
+        XCTAssertTrue(app.navigationBars["Your plan"].waitForExistence(timeout: 5))
+        snap("plan path")
+
+        // Every day is reachable on day 14; each opens its mission from the path.
+        for title in ["Clear it out", "Win the first ten minutes", "Know what’s coming", "Ride one wave", "If one happens"] {
+            let row = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", title)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 3), title)
+            if !row.isHittable { app.swipeUp() }
+            row.tap()
+            XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "I did it")).firstMatch.waitForExistence(timeout: 3), "\(title) opens")
+            snap("mission \(title)")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(app.navigationBars["Your plan"].waitForExistence(timeout: 3))
+        }
     }
 
     /// Back after three days away: the app asks about them once, and a picked day becomes
@@ -82,6 +231,28 @@ final class NicFreeUITests: XCTestCase {
         let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: question)
         wait(for: [gone], timeout: 5)
         XCTAssertEqual(total.value as? String, "62")
+    }
+
+    /// Before the unlock, History and Insights show crisp examples of what they hold, tagged as
+    /// examples, and a button that opens the paywall. Nothing is blurred.
+    @MainActor
+    func testLockedScreensShowExamples() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedScreenshotData"]
+        app.launch()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "craving")).firstMatch.waitForExistence(timeout: 10))
+
+        app.tabBars.buttons["History"].tap()
+        XCTAssertTrue(app.staticTexts["Every day, at a glance"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Example"].exists)
+        snap("Locked 01 history")
+
+        app.tabBars.buttons["Insights"].tap()
+        XCTAssertTrue(app.staticTexts["What sets cravings off?"].waitForExistence(timeout: 5))
+        snap("Locked 02 insights")
+
+        tap(app, "See what unlocks")
+        XCTAssertTrue(app.staticTexts["Unlock NicFree"].waitForExistence(timeout: 5))
     }
 
     /// A finished free day is celebrated once, then Home is back.
@@ -161,25 +332,46 @@ final class NicFreeUITests: XCTestCase {
         let snap: (String) -> Void = { self.snap(prefix + $0) }
 
         // Onboarding offers pouches, not only vaping.
-        XCTAssertTrue(app.staticTexts["What do you use?"].waitForExistence(timeout: 5))
+        see(app, "What do you use?")
         snap("01 onboarding form")
         tap(app, "Nicotine pouches")
         tap(app, "Continue")
 
-        XCTAssertTrue(app.staticTexts["Roughly how many pouches do you use in a day?"].waitForExistence(timeout: 5))
+        see(app, "How many pouches a day?")
+        snap("02 onboarding amount, pouches")
+        tap(app, "Continue")
+        see(app, "How soon after waking do you have your first?")
+        tapClear(app, "Within 30 minutes")
+        tap(app, "Continue")
+        see(app, "When do you want one most?")
+        tap(app, "Stress")
+        tap(app, "On my phone")
+        snap("02b onboarding moments")
+        tap(app, "Continue")
+        see(app, "When’s your quit day?")
+        tap(app, "Today")
+        tap(app, "Continue")
+        see(app, "Have you tried to stop before?")
+        tap(app, "No, this is my first time")
+        tap(app, "Continue")
+        see(app, "Why are you stopping?")
+        tap(app, "For my health")
+        snap("02c onboarding reasons")
+        tap(app, "Continue")
+
+        see(app, "What do you spend on pouches a week?")
         let spend = app.textFields["Optional"]
         XCTAssertTrue(spend.waitForExistence(timeout: 5))
-        spend.tap()
-        // At the largest text size the keyboard can take a moment to arrive.
+        // The keyboard comes up with the screen. At the largest text size it can take a moment.
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 3) { spend.tap() }
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         spend.typeText("2000")
-        app.staticTexts["Roughly how many pouches do you use in a day?"].tap()   // dismiss the keyboard
-        snap("02 onboarding amount, pouches")
-        tap(app, "Continue")   // when
-        tap(app, "Continue")   // why
-        tap(app, "Continue")   // grow
-        tap(app, "Continue")   // ready
-        snap("03 onboarding ready")
+        snap("02d onboarding spend")
+        tap(app, "Continue")
+
+        see(app, "Here’s your plan")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "a year")).firstMatch.exists, "The spend shows as a yearly figure")
+        snap("03 onboarding plan")
         tap(app, "Let’s go!")
         // The paywall comes last. Skipping it is one tap.
         XCTAssertTrue(app.staticTexts["Unlock NicFree"].waitForExistence(timeout: 5), "The paywall closes onboarding")
@@ -189,6 +381,23 @@ final class NicFreeUITests: XCTestCase {
         // Home.
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "craving")).firstMatch.waitForExistence(timeout: 5))
         snap("04 home")
+
+        // Today's step of the guided plan, free on day 1, opens and can be finished.
+        let planCard = app.descendants(matching: .any)["planCard"]
+        XCTAssertTrue(planCard.waitForExistence(timeout: 5), "Home offers today's plan step")
+        // At large text sizes the card sits under the pinned craving button until scrolled.
+        app.swipeUp()
+        planCard.tap()
+        // The card opens straight into today's mission, which is done by doing it.
+        let hold = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "Hold to commit")).firstMatch
+        XCTAssertTrue(hold.waitForExistence(timeout: 5))
+        snap("04a plan day 1")
+        hold.press(forDuration: 2.2)
+        tap(app, "I did it")
+        // Finishing goes back to Home, with today's mission ticked.
+        XCTAssertTrue(planCard.waitForExistence(timeout: 5))
+        XCTAssertTrue(planCard.label.localizedCaseInsensitiveContains("Done"))
+        snap("04b plan done")
 
         // A craving that passes.
         tap(app, "craving")
@@ -204,7 +413,7 @@ final class NicFreeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Work emails"].waitForExistence(timeout: 3), "A typed reason becomes a chip")
         XCTAssertTrue(app.buttons["Work emails"].isSelected)
         snap("06a own reason")
-        tap(app, "Done")
+        tapExact(app, "Done")
         if app.buttons["Not now"].waitForExistence(timeout: 5) {
             snap("06b notification primer")
             app.buttons["Not now"].tap()
@@ -226,7 +435,7 @@ final class NicFreeUITests: XCTestCase {
         // The confirmation stays until they tap Done; it never vanishes on its own.
         sleep(2)
         XCTAssertTrue(app.staticTexts["Every free day you’ve already had is still there."].exists)
-        let done = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Done")).firstMatch
+        let done = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "Done")).firstMatch
         done.tap()
         let sheetGone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: done)
         wait(for: [sheetGone], timeout: 5)
@@ -240,7 +449,7 @@ final class NicFreeUITests: XCTestCase {
         snap("07c remove slip")
         app.alerts.buttons["Remove it"].tap()
         XCTAssertTrue(app.staticTexts["That day counts as a free day again."].waitForExistence(timeout: 3))
-        tap(app, "Done")
+        tapExact(app, "Done")
         XCTAssertTrue(app.buttons["Log a slip"].waitForExistence(timeout: 5))
         XCTAssertEqual(Int(total.value as? String ?? ""), before + 1)
 
@@ -298,7 +507,7 @@ final class NicFreeUITests: XCTestCase {
         tap(app, "Just a little")
         tap(app, "Save")
         XCTAssertTrue(app.staticTexts["Every free day you’ve already had is still there."].waitForExistence(timeout: 3))
-        tap(app, "Done")
+        tapExact(app, "Done")
 
         // Today is untouched, so the link still offers a new slip rather than an edit.
         XCTAssertTrue(app.buttons["Log a slip"].waitForExistence(timeout: 5))
