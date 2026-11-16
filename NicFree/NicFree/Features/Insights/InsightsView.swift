@@ -36,36 +36,19 @@ struct InsightsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.m) {
                     if !store.isUnlocked {
-                        LockedCard(
-                            title: "Insights",
-                            detail: "See what sets off your cravings, when they show up, how long they last and how often they come."
-                        ) { showingPaywall = true }
+                        LockedInsightsPreview()
                     } else if insights.count == 0 {
                         empty
-                    } else if sizeClass == .regular {
-                        // iPad: two columns of cards.
-                        HStack(alignment: .top, spacing: Space.l) {
-                            VStack(spacing: Space.l) {
-                                cravingsCard
-                                hourCard
-                                weeklyCard
-                            }
-                            .frame(maxWidth: .infinity)
-                            VStack(spacing: Space.l) {
-                                triggersCard
-                            }
-                            .frame(maxWidth: .infinity)
-                        }
                     } else {
-                        cravingsCard
-                        triggersCard
-                        hourCard
-                        weeklyCard
+                        cards(insights)
                     }
                 }
                 .padding(.vertical, Space.m)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !store.isUnlocked { UnlockBar { showingPaywall = true } }
+            }
         }
         .navigationTitle("Insights")
         .navigationBarTitleDisplayMode(.inline)
@@ -73,6 +56,32 @@ struct InsightsView: View {
     }
 
     // MARK: - Cards
+
+    @ViewBuilder
+    private func cards(_ insights: CravingInsights) -> some View {
+        if sizeClass == .regular {
+            // iPad: two columns of cards.
+            HStack(alignment: .top, spacing: Space.l) {
+                VStack(spacing: Space.l) {
+                    cravingsCard(insights)
+                    hourCard(insights)
+                    weeklyCard(insights)
+                }
+                .frame(maxWidth: .infinity)
+                VStack(spacing: Space.l) {
+                    triggersCard(insights)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        } else {
+            VStack(spacing: Space.m) {
+                cravingsCard(insights)
+                triggersCard(insights)
+                hourCard(insights)
+                weeklyCard(insights)
+            }
+        }
+    }
 
     private var empty: some View {
         card("Nothing here yet") {
@@ -83,7 +92,7 @@ struct InsightsView: View {
         }
     }
 
-    private var cravingsCard: some View {
+    private func cravingsCard(_ insights: CravingInsights) -> some View {
         let recent = insights.resistedOfLast(12)
 
         return card("Your cravings") {
@@ -98,7 +107,7 @@ struct InsightsView: View {
     }
 
     @ViewBuilder
-    private var triggersCard: some View {
+    private func triggersCard(_ insights: CravingInsights) -> some View {
         let ranking = insights.triggerRanking
         if !ranking.isEmpty {
             let top = ranking.first?.count ?? 1
@@ -130,7 +139,7 @@ struct InsightsView: View {
     }
 
     @ViewBuilder
-    private var hourCard: some View {
+    private func hourCard(_ insights: CravingInsights) -> some View {
         if let hour = insights.riskiestHour {
             card("When they come") {
                 Text("Most show up around \(hourLabel(hour)).")
@@ -143,7 +152,7 @@ struct InsightsView: View {
         }
     }
 
-    private var weeklyCard: some View {
+    private func weeklyCard(_ insights: CravingInsights) -> some View {
         let weeks = insights.weeklyCounts(weeks: 8)
 
         return card("Each week") {
@@ -218,5 +227,5 @@ struct InsightsView: View {
 #Preview {
     NavigationStack { InsightsView() }
         .environment(PurchaseStore())
-        .modelContainer(for: [Habit.self, DayRecord.self, CravingEvent.self], inMemory: true)
+        .modelContainer(for: [Habit.self, DayRecord.self, CravingEvent.self, CopingPlan.self], inMemory: true)
 }

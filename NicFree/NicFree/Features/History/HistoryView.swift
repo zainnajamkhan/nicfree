@@ -54,11 +54,8 @@ struct HistoryView: View {
                                 chartSection(stats)
                             }
                         } else {
-                            LockedCard(
-                                title: "Your full history",
-                                detail: "See every day since you stopped, plus your total over time. Your last 7 days are below."
-                            ) { showingPaywall = true }
-                            .padding(.top, Space.m)
+                            LockedHistoryPreview()
+                                .padding(.top, Space.m)
                         }
                         timelineSection
                     }
@@ -67,6 +64,12 @@ struct HistoryView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.bottom, Space.xxl)
                 }
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !store.isUnlocked {
+                UnlockBar { showingPaywall = true }
+                    .padding(.horizontal, sizeClass == .regular ? Space.xl : Space.l)
             }
         }
         .sheet(isPresented: $showingPaywall) { PaywallView() }
