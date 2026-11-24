@@ -16,8 +16,33 @@ extension Habit {
             triedBefore: triedBefore ?? false,
             setbacks: setbacks.compactMap(QuitPlan.Setback.init(rawValue:)),
             firstUse: firstUseRaw.flatMap(QuitPlan.FirstUse.init(rawValue:)),
-            spendsMoney: costPerUnit * baselineUnitsPerWeek > 0
+            spendsMoney: costPerUnit * baselineUnitsPerWeek > 0,
+            savedOrder: planOrder
         )
+    }
+
+    /// Changes whenever an answer the plan is built from changes. Not the saved order.
+    var planAnswersKey: String {
+        "\(form.rawValue)-\(expectedTriggers)-\(triedBefore ?? false)-\(setbacks)-\(firstUseRaw ?? "")-\(costPerUnit * baselineUnitsPerWeek > 0)"
+    }
+
+    /// Saves the plan's days once, so they never shift under someone later.
+    func savePlanIfNeeded() {
+        guard planStartedAt != nil, QuitPlan.saved(planOrder) == nil else { return }
+        planOrder = QuitPlan.order(of: QuitPlan.freshSteps(for: planProfile))
+    }
+
+    /// After an answer changes: keeps every day already reached and every mission done,
+    /// and refills only the days still ahead.
+    func replan() {
+        guard let phase = planPhase else { return }
+        let through: Int
+        switch phase {
+        case .preparing: through = 0
+        case .day(let day): through = day
+        case .finished: return
+        }
+        planOrder = QuitPlan.replan(planProfile, keepThrough: through, done: Set(planStepsDone))
     }
 
     /// Nil for anyone without a plan: joined before it existed, or stopped too long ago.
@@ -265,7 +290,8 @@ struct PlanPath: View {
             VStack(alignment: .leading, spacing: Space.l) {
                 header
                 VStack(spacing: 0) {
-                    ForEach(steps.filter { QuitPlan.isOpen($0, unlocked: store.isUnlocked, firstDay: habit.planFirstDay) }) { step in
+                    // With the phase, so a getting-ready step Home offers is on the path too.
+                    ForEach(steps.filter { QuitPlan.isOpen($0, unlocked: store.isUnlocked, phase: phase, firstDay: habit.planFirstDay) }) { step in
                         stone(step)
                     }
                 }
@@ -391,7 +417,7 @@ struct PlanPath: View {
     /// The unlock card sits first, where it can't be pushed below the fold, with a few blurred
     /// days fading out under it.
     private var lockedDays: some View {
-        let locked = steps.filter { !QuitPlan.isOpen($0, unlocked: false, firstDay: habit.planFirstDay) }
+        let locked = steps.filter { !QuitPlan.isOpen($0, unlocked: false, phase: phase, firstDay: habit.planFirstDay) }
         return VStack(spacing: Space.m) {
             VStack(spacing: Space.m) {
                 Image(systemName: "lock.fill")

@@ -764,6 +764,7 @@ struct OnboardingView: View {
             habit.quitStartedAt = start
         }
         #endif
+        habit.savePlanIfNeeded()
         context.insert(habit)
     }
 }

@@ -68,6 +68,8 @@ struct SettingsView: View {
         .sheet(isPresented: $showingPlan) { PlanView(habit: habit) }
         .onAppear(perform: load)
         .onDisappear(perform: saveReasons)
+        // A changed answer refills only the plan days still ahead; nothing reached or done moves.
+        .onChange(of: habit.planAnswersKey) { habit.replan() }
         .task(id: scenePhase) {
             notifications = await MilestoneScheduler.authorizationStatus()
         }

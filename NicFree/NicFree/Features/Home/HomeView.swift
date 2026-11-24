@@ -136,6 +136,8 @@ struct HomeView: View {
         }
         .task(id: planKey) {
             guard let habit else { return }
+            // A plan started before its days were saved gets them saved now.
+            habit.savePlanIfNeeded()
             await PlanTipScheduler.update(
                 minuteOfDay: habit.planTipMinute,
                 profile: habit.planProfile,
@@ -174,7 +176,7 @@ struct HomeView: View {
     private var planKey: String {
         guard let habit else { return "none" }
         let started = habit.planStartedAt?.timeIntervalSince1970 ?? 0
-        return "\(habit.planTipMinute ?? -1)-\(store.isUnlocked)-\(started)-\(habit.quitStartedAt.timeIntervalSince1970)-\(habit.expectedTriggers)-\(habit.triedBefore ?? false)-\(habit.setbacks)-\(habit.firstUseRaw ?? "")-\(today.timeIntervalSince1970)"
+        return "\(habit.planTipMinute ?? -1)-\(store.isUnlocked)-\(started)-\(habit.quitStartedAt.timeIntervalSince1970)-\(habit.expectedTriggers)-\(habit.triedBefore ?? false)-\(habit.setbacks)-\(habit.firstUseRaw ?? "")-\(habit.planOrder)-\(today.timeIntervalSince1970)"
     }
 
     // MARK: - Layouts

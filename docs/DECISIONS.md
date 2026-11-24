@@ -106,6 +106,14 @@ over two to four weeks).
 it out" and "what's coming" long after they help. No second plan for them; they keep every tool
 (craving screen, if-then plans in Settings). `QuitPlan.offersPlan`; `latestStart = 6`.
 
+**The plan's days are saved, and a changed answer refills only the days ahead (2026-11-24).**
+The plan used to be rebuilt from the answers every time it was read, so changing a moment in
+Settings moved missions between days: a ticked one could jump ahead, today's could change, and
+an if-then for a removed moment vanished. Now the day order is saved when the plan starts
+(`Habit.planOrder`). A changed answer keeps every day already reached and every mission done,
+and refills only the open days still ahead (`QuitPlan.replan`). Before the quit day nothing has
+been reached, so only done missions stay put.
+
 **A late start joins on its own day number (2026-11-15).** Someone who set up 5 days after quitting
 lands on day 6, not day 1, so the plan matches their free-day total and day 7 and 14 fall on
 their real week and fortnight (`QuitPlan.anchor`, `firstDay`). Their first three days from there
