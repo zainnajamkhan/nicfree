@@ -1,19 +1,22 @@
 # NicFree TODO
 
-Branch: feature/guided-plan (uncommitted work). Shipped: 1.1.1 build 5. Updated 2026-11-24.
+Branch: feature/guided-plan (uncommitted work). Shipped: 1.1.1 build 5. Updated 2026-11-25.
 
 ## Release 1.2 blockers
 DRAFT from recent commits: Zain to confirm, edit or discard each. Not release-ready until every item is `[x]` or `[~] discarded (date)` by Zain.
 - [ ] Guided 14-day plan finished and merged (daily missions, first three days free): commit the current uncommitted work
 - [ ] Onboarding one-question-per-screen ends on the plan: device check
 - [ ] Craving shortcuts (Lock Screen widget, Control Centre, Action Button, Siri) tested on a real device
-- [ ] All new strings in the six languages (en, sv, de, es, fr, ar); `ToneTests` pass
+- [x] All new strings in the six languages (en, sv, de, es, fr, ar); `ToneTests` pass
 - [ ] `tools/test.sh <udid>` passes (unit, purchase, UI)
 - [ ] Version and build bump; listing What's New and screenshots refreshed (`docs/LISTING.md`)
 - [ ] VoiceOver pass on a real device (still open from v1)
 
 ## Next
-- [ ] Commit and finish the guided plan work.
+- [x] Commit the guided plan work (2 commits on this branch, 2026-11-25). Merge to main is still open, blocker 1.
+- Done 2026-11-25: unit pass (79 tests) and UI pass (31, 3 skipped) green on iPhone 17 Pro; purchase pass not run, so blocker 5 stays open. All 498 app and 23 widget strings have sv, de, es, fr, ar.
+- [ ] Version and build bump, What's New, screenshots (`docs/LISTING.md`).
+- [ ] Zain on device: onboarding, craving shortcuts, VoiceOver.
 
 ## Later
 - [ ] CloudKit sync, export, Live Activity, Apple Watch
