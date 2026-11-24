@@ -6,8 +6,7 @@ This file holds only what changes behaviour; the reasoning lives in `docs/`.
 **The product is NicFree**, everywhere: the Xcode project, targets, module, types and every
 screen. It was called Cairn until 2026-10-22, which is why older commits say Cairn.
 
-**v1 scope and dates live in `LAUNCH.md`.** Read it first. Anything not in v1 goes on its
-later list rather than into the code.
+**Status:** 1.1.1 (build 5) is the shipped version. Guided 14-day plan, onboarding and craving shortcuts are in progress on `feature/guided-plan`. **Next work item and release blockers: `TODO.md`.** Shared rules (working style, release gate) are in `~/.claude/CLAUDE.md`. `LAUNCH.md` is the v1 history. Anything out of scope goes on the later list in `TODO.md`, not into the code.
 
 ## Where things are
 
@@ -16,7 +15,9 @@ later list rather than into the code.
 | `docs/ARCHITECTURE.md` | Code structure, data model, the derived layer, conventions |
 | `docs/FLOWS.md` | Every user flow, and what each one writes to the store |
 | `docs/DECISIONS.md` | Every non obvious decision and why. **Read before changing behaviour** |
-| `LAUNCH.md` | v1 scope, daily plan to submission, fix list, open decisions |
+| `TODO.md` | Current work, release blockers, later list |
+| `LAUNCH.md` | v1 launch history (Oct 2026), kept for reference |
+| `docs/BUILD.md` | Store graphics, preview videos, widget membership, debug launch flags |
 | `BLUEPRINT.md` | Market research, competitor findings, positioning |
 | `PLAN.md` | Slice plan, dependencies, monetization, go to market |
 | `VISUAL-DIRECTION.html` | The design system, rendered. Open in a browser |
@@ -78,37 +79,20 @@ Breaking any of these breaks the product, not just a screen.
 ## Build
 
 - **Claude builds and tests.** Since 2026-10-22 Zain wants Claude to compile, run tests and keep
-  working through `LAUNCH.md`, and he evaluates at the end. Always pass `-derivedDataPath` pointing
+  working through `TODO.md`, and he evaluates at the end. Always pass `-derivedDataPath` pointing
   at the scratchpad so a build never fights an open Xcode window. Zain still owns the on-device
   check and every product call.
 - **Two schemes.** `NicFree Debug` runs the Debug build as "NicFree Dev"
   (`com.zainnajamkhan.nicfree.debug`, local StoreKit file, debug tools). `NicFree Release` runs
   the Release build (`com.zainnajamkhan.nicfree`, real App Store sandbox) and archives. The two
   install side by side, each with its own App Group, so their widgets never mix.
-- **The widget** (`NicFreeWidget/`) reads a `WidgetSnapshot` the app writes to the App Group,
-  never the SwiftData store. It compiles four app files through a membership exception:
-  `QuitStats`, `WidgetSnapshot`, `Sprout`, `Theme`. A new file the widget needs goes in that list.
 - **Run tests with `tools/test.sh <simulator-udid>`.** It runs three separate passes (unit,
   the purchase test alone, UI), because the UI tests' paywall leaves StoreKit state that
   breaks the purchase unit test when they share a run.
-- **Store graphics**, in Pip's style: `tools/store-art.sh <udid> screenshots/source/art` (sprout
-  stages and share cards), `tools/screenshots.sh` for raw captures into `screenshots/source/cap`
-  (`iphone-*`, `ipad-*`), then `tools/store-frames.sh` renders `screenshots/iphone-6.9`,
-  `iphone-6.3`, `ipad-13` and `header/` from `source/frames.html` and `source/header.html`.
-- **Videos**: `tools/app-preview.sh <udid> <raw.mov>` records the app walking through
-  `testWalkForAppPreview`, then `tools/app-preview-edit.sh <raw.mov>` cuts
-  `screenshots/preview/app-preview-iphone.mp4` (App Store, 15 to 30 s) and `teaser-6s.mp4`
-  from `source/preview.html`. Cut points are seconds into the raw take, so a new take needs
-  them checked. Needs ffmpeg (Homebrew), a local tool only.
-- DEBUG-only launch flags: `-freshStoreForUITests` (UI tests never see each other's data),
-  `-simulateDamagedStore`, `-forceDarkForUITests`, `-seedScreenshotData`,
-  `-unlockForScreenshots`, `-simulateAwayForUITests`, `-celebrateForUITests`,
-  `-celebrateMilestoneForUITests`, `-thirstyForUITests` (the last three with
-  `-seedScreenshotData`), `-planDayForUITests N` (starts the plan N days in). Settings has
-  DEBUG-only "Unlock everything" and celebration preview buttons.
 - The project uses **file system synchronized groups**: folder location *is* target
   membership. Put a file in the right folder and it is in the right target. Never edit
   target membership by hand.
+- Widget membership, store graphics, preview videos and DEBUG launch flags: `docs/BUILD.md`.
 
 ## Traps already hit, do not repeat
 
