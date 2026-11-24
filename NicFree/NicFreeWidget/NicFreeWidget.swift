@@ -113,6 +113,8 @@ struct SproutWidgetView: View {
 
     private var small: some View {
         VStack(spacing: 2) {
+            // The sprout gives way first. The number and label keep their full height, so
+            // they can never be squeezed into each other.
             Sprout(freeDays: entry.finished, thirsty: entry.thirsty)
                 .frame(maxHeight: .infinity)
             if entry.free != nil {
@@ -122,9 +124,13 @@ struct SproutWidgetView: View {
                     .monospacedDigit()
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .layoutPriority(1)
                 Text(daysLabel)
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                     .foregroundStyle(Palette.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .layoutPriority(1)
             } else {
                 Text("Open NicFree to start")
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
