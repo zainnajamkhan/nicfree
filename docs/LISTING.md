@@ -19,6 +19,70 @@ them. "Zyn" is a trademark and stays out of every field. "dip" and "chew" were d
 2026-10-25: the app doesn't support those products, and keywords for things an app doesn't do
 can be rejected under guideline 2.3.7.
 
+## What's New in 1.2 (draft for Zain to approve)
+
+Limit 4000. Keep it short. Nothing here promises a result.
+
+**English**
+
+A 14-day plan for the hardest stretch.
+• Daily missions, and the first three days are free
+• A shorter setup: one question at a time, ending on your plan
+• Craving shortcuts on your Lock Screen, in Control Centre, on the Action Button and with Siri
+• Pick a quit day ahead of time
+• See what History and Insights look like before you unlock them
+• Small fixes
+
+**Swedish**
+
+En 14-dagarsplan för den tuffaste tiden.
+• Dagliga uppdrag, och de tre första dagarna är gratis
+• Kortare start: en fråga i taget, och du landar i din plan
+• Genvägar för sug på låsskärmen, i Kontrollcenter, på åtgärdsknappen och med Siri
+• Välj en slutdag i förväg
+• Se hur Historik och Insikter ser ut innan du låser upp dem
+• Små förbättringar
+
+**German**
+
+Ein 14-Tage-Plan für die schwerste Zeit.
+• Tägliche Aufgaben, die ersten drei Tage sind gratis
+• Kürzerer Start: eine Frage nach der anderen, am Ende steht dein Plan
+• Verlangen-Kurzbefehle auf dem Sperrbildschirm, im Kontrollzentrum, auf der Action-Taste und mit Siri
+• Wähle dein Stopp-Datum im Voraus
+• Sieh dir Verlauf und Einblicke an, bevor du sie freischaltest
+• Kleine Verbesserungen
+
+**Spanish**
+
+Un plan de 14 días para el tramo más difícil.
+• Misiones diarias, y los tres primeros días son gratis
+• Un inicio más corto: una pregunta cada vez, y terminas en tu plan
+• Atajos para los antojos en la pantalla de bloqueo, el Centro de control, el botón de acción y con Siri
+• Elige con antelación el día en que lo dejas
+• Mira cómo son Historial y Análisis antes de desbloquearlos
+• Pequeñas mejoras
+
+**French**
+
+Un plan de 14 jours pour la période la plus dure.
+• Des missions chaque jour, et les trois premiers jours sont gratuits
+• Un début plus court : une question à la fois, et tu arrives sur ton plan
+• Des raccourcis pour les envies sur l’écran verrouillé, dans le Centre de contrôle, sur le bouton Action et avec Siri
+• Choisis ton jour d’arrêt à l’avance
+• Vois à quoi ressemblent Historique et Analyses avant de les débloquer
+• De petites améliorations
+
+**Arabic**
+
+خطة من 14 يومًا لأصعب فترة.
+• مهام يومية، والأيام الثلاثة الأولى مجانية
+• بداية أقصر: سؤال واحد في كل مرة، وتنتهي عند خطتك
+• اختصارات للرغبة على شاشة القفل وفي مركز التحكم وعلى زر الإجراء ومع Siri
+• اختر يوم الإقلاع مسبقًا
+• شاهد شكل السجل والرؤى قبل أن تفتحها
+• تحسينات صغيرة
+
 ## Description
 
 *Promotional text for the 1.1.1 launch, changeable any time without review (161/170):* Now in English, Svenska, Deutsch, Español, Français and العربية. Your free days only ever add up, and a slip never wipes them out. One purchase, no subscription.
@@ -254,6 +318,6 @@ so it stays out of the event text. Media: `screenshots/event/` (rendered from
 | Publish start | | As soon as it's approved (up to 14 days before the start) |
 | Priority | | High |
 | In-app purchase required | | No |
-| Deep link | | `nicfree://challenge`. The scheme ships in 1.1.2 (build 6), not 1.1.1 |
+| Deep link | | `nicfree://challenge`. The scheme ships in 1.2 (build 6), not 1.1.1 |
 | Card media | | `event-card-1920x1080.png` |
 | Details media | | `event-detail-1080x1920.png` |

@@ -15,7 +15,8 @@ DRAFT from recent commits: Zain to confirm, edit or discard each. Not release-re
 ## Next
 - [x] Commit the guided plan work (2 commits on this branch, 2026-11-25). Merge to main is still open, blocker 1.
 - Done 2026-11-25: unit pass (79 tests) and UI pass (31, 3 skipped) green on iPhone 17 Pro; purchase pass not run, so blocker 5 stays open. All 498 app and 23 widget strings have sv, de, es, fr, ar.
-- [ ] Version and build bump, What's New, screenshots (`docs/LISTING.md`).
+- Done 2026-11-25: version 1.2 build 6, What's New drafted in `docs/LISTING.md` (six languages, for Zain to approve). Screenshots still to refresh.
+- [ ] Widget small size: check on device that the number no longer overlaps "free days".
 - [ ] Zain on device: onboarding, craving shortcuts, VoiceOver.
 
 ## Later
