@@ -242,4 +242,66 @@ struct QuitPlanTests {
         #expect(tips[3].day == 1)
         #expect(tips[3].fireDate == calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day(4)))
     }
+
+    // MARK: - Saved plan
+
+    @Test("A saved plan reads back exactly, whatever the answers say now")
+    func savedPlanHolds() {
+        let original = QuitPlan.steps(for: profile())
+        var changed = profile(["alcohol"], triedBefore: true, setbacks: [.appetite])
+        changed.savedOrder = QuitPlan.order(of: original)
+        #expect(QuitPlan.steps(for: changed) == original)
+    }
+
+    @Test("Every mission id reads back as the same mission")
+    func missionIDsRoundTrip() {
+        for p in profiles {
+            for step in QuitPlan.freshSteps(for: p) {
+                #expect(QuitPlan.Mission(id: step.id) == step.mission)
+            }
+        }
+        #expect(QuitPlan.Mission(id: "nonsense") == nil)
+    }
+
+    @Test("A broken saved order falls back to a fresh plan")
+    func brokenOrderFallsBack() {
+        var p = profile()
+        p.savedOrder = ["not-one", "nonsense"]
+        #expect(QuitPlan.steps(for: p) == QuitPlan.freshSteps(for: profile()))
+    }
+
+    @Test("Changing answers mid-plan keeps reached and done days, and refills only days ahead")
+    func replanKeepsThePast() {
+        var p = profile(["stress", "coffee", "phone"])
+        let original = QuitPlan.freshSteps(for: p)
+        p.savedOrder = QuitPlan.order(of: original)
+        let doneLater = original.first { $0.day == 10 }!.id
+
+        p.triggers = ["alcohol"]
+        let after = QuitPlan.saved(QuitPlan.replan(p, keepThrough: 5, done: [doneLater]))!
+
+        for day in 1...5 { #expect(after.first { $0.day == day } == original.first { $0.day == day }) }
+        #expect(after.first { $0.day == 10 }?.id == doneLater)
+        #expect(after.first { $0.day == 7 }?.mission == .week)
+        #expect(after.first { $0.day == QuitPlan.length }?.mission == .fortnight)
+        // No mission twice.
+        #expect(Set(after.map(\.id)).count == after.count)
+        // A moment removed before its day is gone from the days ahead; the new one is in.
+        let ahead = after.filter { $0.day > 5 }.map(\.id)
+        if let coffee = original.first(where: { $0.id == "if-coffee" }), coffee.day > 5, coffee.id != doneLater {
+            #expect(!ahead.contains("if-coffee"))
+        }
+        #expect(after.contains { $0.id == "say-no" })
+    }
+
+    @Test("Before the quit day a replan keeps only what's done")
+    func replanWhilePreparing() {
+        var p = profile()
+        p.savedOrder = QuitPlan.order(of: QuitPlan.freshSteps(for: p))
+        p.triggers = ["coffee"]
+        let after = QuitPlan.saved(QuitPlan.replan(p, keepThrough: 0, done: ["clear-out"]))!
+        #expect(after.contains { $0.id == "clear-out" })
+        #expect(!after.contains { $0.id == "if-stress" })
+        #expect(after.contains { $0.id == "if-coffee" })
+    }
 }

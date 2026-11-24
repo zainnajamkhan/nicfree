@@ -162,6 +162,10 @@ final class Habit {
     /// `QuitPlan.Step` ids they've finished.
     var planStepsDone: [String] = []
 
+    /// The plan as saved when it started: one mission id per day, "" for an empty day.
+    /// Empty means not saved yet. Keeps the days from moving when an answer changes.
+    var planOrder: [String] = []
+
     /// The opt-in daily plan tip, as minutes after midnight. Nil means off, the default.
     var planTipMinute: Int?
 

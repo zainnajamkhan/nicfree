@@ -60,6 +60,10 @@ enum QuitPlan {
         var setbacks: [Setback] = []
         var firstUse: FirstUse?
         var spendsMoney = false
+        /// The plan as it was saved, one mission id per day ("" for an empty day). When it's
+        /// valid, `steps(for:)` returns it as is, so a plan never shifts under someone because
+        /// an answer changed. Only `replan` rewrites it, and only for days still ahead.
+        var savedOrder: [String] = []
 
         /// Up to three known triggers, in order.
         var knownTriggers: [CravingTrigger] {
@@ -119,6 +123,16 @@ enum QuitPlan {
             case .week: "week"
             case .fortnight: "fortnight"
             }
+        }
+
+        /// The mission an `id` names, for reading a saved plan back. Nil for an unknown id.
+        init?(id: String) {
+            let simple: [Mission] = [.notOne, .clearOut, .swapKit, .ownMoment(slot: 1), .ownMoment(slot: 2),
+                                     .morning, .wave, .squeeze, .peak, .breathe, .slipPlan, .tell, .sayNo,
+                                     .money, .note, .snack, .week, .fortnight]
+            let all = simple + CravingTrigger.allCases.map(Mission.ifThen)
+            guard let match = all.first(where: { $0.id == id }) else { return nil }
+            self = match
         }
 
         /// The last day it still does its job. Clearing out on day 9 is too late.
@@ -215,13 +229,23 @@ enum QuitPlan {
     /// The best scorers win the open days. Each day then takes the most important mission
     /// whose deadline has come, or, if none is due, the most important one left. So the
     /// strongest missions land in the free first days, and none arrives after it's useful.
+    /// The saved plan when there is one, otherwise a fresh one.
     static func steps(for profile: Profile) -> [Step] {
-        let order = library(for: profile)
-        let scored = order.compactMap { mission in score(mission, for: profile).map { (mission, $0) } }
-        let ranked = scored.enumerated()
+        saved(profile.savedOrder) ?? freshSteps(for: profile)
+    }
+
+    /// Every scored mission for this profile, best first, ties in library order.
+    private static func ranked(for profile: Profile) -> [(Mission, Int)] {
+        library(for: profile)
+            .compactMap { mission in score(mission, for: profile).map { (mission, $0) } }
+            .enumerated()
             .sorted { $0.element.1 != $1.element.1 ? $0.element.1 > $1.element.1 : $0.offset < $1.offset }
             .map(\.element)
-        var remaining = Array(ranked.prefix(openDays.count))
+    }
+
+    /// The plan built from the answers alone, ignoring any saved order.
+    static func freshSteps(for profile: Profile) -> [Step] {
+        var remaining = Array(ranked(for: profile).prefix(openDays.count))
 
         var steps = [Step(day: 1, mission: .notOne)]
         for day in openDays {
@@ -233,6 +257,53 @@ enum QuitPlan {
         steps.append(Step(day: 7, mission: .week))
         steps.append(Step(day: length, mission: .fortnight))
         return steps.sorted { $0.day < $1.day }
+    }
+
+    // MARK: - Saving the plan
+
+    /// The plan as stored: one id per day, "" where a day has no mission.
+    static func order(of steps: [Step]) -> [String] {
+        (1...length).map { day in steps.first { $0.day == day }?.id ?? "" }
+    }
+
+    /// Reads a stored order back. Nil if it isn't a whole, known plan, so the caller falls
+    /// back to building one.
+    static func saved(_ order: [String]) -> [Step]? {
+        guard order.count == length else { return nil }
+        var steps: [Step] = []
+        for (index, id) in order.enumerated() where !id.isEmpty {
+            guard let mission = Mission(id: id) else { return nil }
+            steps.append(Step(day: index + 1, mission: mission))
+        }
+        return steps.isEmpty ? nil : steps
+    }
+
+    /// The plan after an answer changed. Days up to `day` (today) stay as they were, and so
+    /// does any mission already done, wherever it sits. The days still ahead are refilled
+    /// from the new answers, in the order a fresh plan would put them, never repeating a
+    /// mission that's kept. Pass 0 before the quit day, when no day has been reached.
+    static func replan(_ profile: Profile, keepThrough day: Int, done: Set<String>) -> [String] {
+        var answers = profile
+        answers.savedOrder = []
+        let current = saved(profile.savedOrder) ?? freshSteps(for: answers)
+        let fixed: Set<Int> = [1, 7, length]
+
+        let kept = current.filter { $0.day <= day || done.contains($0.id) || fixed.contains($0.day) }
+        let keptIDs = Set(kept.map(\.id))
+        let keptDays = Set(kept.map(\.day))
+
+        // The fresh plan's order first, then anything else that scores, best first.
+        let fresh = freshSteps(for: answers).map(\.mission)
+        let extra = ranked(for: answers).map(\.0).filter { !fresh.contains($0) }
+        var candidates = (fresh + extra).filter { !keptIDs.contains($0.id) }
+
+        var steps = kept
+        for open in openDays where open > day && !keptDays.contains(open) {
+            guard !candidates.isEmpty else { break }
+            let due = candidates.firstIndex { $0.deadline <= open }
+            steps.append(Step(day: open, mission: candidates.remove(at: due ?? 0)))
+        }
+        return order(of: steps)
     }
 
     // MARK: - Where someone is
