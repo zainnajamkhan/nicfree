@@ -26,7 +26,6 @@ struct SlipLogView: View {
 
     /// Today, yesterday, or any earlier day since the quit date, for someone filling in a
     /// day they missed. Only a new slip chooses; an existing one keeps its day.
-    @State private var loaded = false
     @State private var chosenDay: Date?
     /// "Another day" is open, showing the calendar.
     @State private var pickingEarlier = false
@@ -46,10 +45,6 @@ struct SlipLogView: View {
             }
         }
         .onAppear {
-            // Once only. The sheet can appear again (the keyboard opening for "Something
-            // else"), and that must not wipe what's already picked.
-            guard !loaded else { return }
-            loaded = true
             chosenDay = startOnYesterday && canChooseYesterday ? yesterday : day
             intensity = existing?.intensity
             trigger = linkedCraving?.triggerRaw
