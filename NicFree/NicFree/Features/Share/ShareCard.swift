@@ -133,6 +133,7 @@ struct ShareCardSheet: View {
                     if let image {
                         ShareLink(
                             item: image,
+                            message: Text(verbatim: ShareMessage.text(days: moment.days)),
                             preview: SharePreview(String(localized: "My NicFree sprout"), image: image)
                         ) {
                             Text("Share")

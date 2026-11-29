@@ -39,6 +39,8 @@ struct HomeView: View {
     @State private var slipForYesterday = false
     @State private var planRoute: PlanRoute?
     @State private var showingPaywall = false
+    /// A milestone from the free day card, opened as a card to share.
+    @State private var sharingNote: ShareMoment?
 
     private var habit: Habit? { habits.first }
 
@@ -94,6 +96,7 @@ struct HomeView: View {
             if let habit { MissionSheet(habit: habit, stepID: route.stepID) }
         }
         .sheet(isPresented: $showingPaywall) { PaywallView() }
+        .sheet(item: $sharingNote) { ShareCardSheet(moment: $0) }
         .fullScreenCover(isPresented: $showingCraving, onDismiss: {
             if pendingSlip {
                 pendingSlip = false
@@ -339,7 +342,7 @@ struct HomeView: View {
     private var isBusy: Bool {
         showingCraving || router.pendingCraving || loggingSlip || pendingSlip
             || catchUp != nil || celebration != nil || showingSettings
-            || planRoute != nil || showingPaywall
+            || planRoute != nil || showingPaywall || sharingNote != nil
     }
 
     // MARK: - Pieces
@@ -461,6 +464,20 @@ struct HomeView: View {
                 .buttonStyle(.plain)
             }
             Spacer(minLength: 0)
+            // Only on a milestone, and only ever a choice: nothing is posted, nothing is earned.
+            if let milestone = note.milestone {
+                Button {
+                    sharingNote = ShareMoment(days: milestone, sproutDays: milestone, milestone: milestone)
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.callout.weight(.bold))
+                        .foregroundStyle(Palette.inkSoft)
+                        .frame(width: 44, height: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Share this milestone")
+                .accessibilityIdentifier("freeDayShare")
+            }
             Button {
                 withAnimation(.smooth) { freeDayNote = nil }
             } label: {
