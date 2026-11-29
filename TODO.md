@@ -1,6 +1,7 @@
 # NicFree TODO
 
-Branch: feature/guided-plan (uncommitted work). Shipped: 1.1.1 build 5. Updated 2026-11-25.
+Branch: feature/guided-plan (uncommitted work). Shipped: 1.1.1 build 5. Updated 2026-11-29.
+Growth work (review gating, share message, ASO and monetization drafts) on `feature/growth`, branched from `feature/guided-plan`.
 
 ## Release 1.2 blockers
 DRAFT from recent commits: Zain to confirm, edit or discard each. Not release-ready until every item is `[x]` or `[~] discarded (date)` by Zain.
@@ -20,6 +21,11 @@ DRAFT from recent commits: Zain to confirm, edit or discard each. Not release-re
 - [ ] Zain on device: onboarding (shortcuts, VoiceOver and widget checked 2026-11-25).
 
 ## Later
+- [ ] Growth (`feature/growth`, 2026-11-29). Zain to decide whether any of these become 1.2 blockers:
+  - [ ] Fill in `AppLinks.appStore` (`NicFree/NicFree/App/AppLinks.swift`). Until then shares carry no link.
+  - [ ] Paste the keyword drafts from `docs/aso.md` into App Store Connect (en-US and es-MX) with 1.2, then move them into `docs/LISTING.md`.
+  - [ ] On device: share from a reached milestone on Path and from Home's milestone card. Check the message and link in Messages.
+  - [ ] Read `docs/monetization-plan.md`. No code until search impressions move.
 - [ ] CloudKit sync, export, Live Activity, Apple Watch
 - [ ] More than one product per person (pick-all-that-apply onboarding)
 - [ ] USPTO check on "NicFree" (confirm done)
