@@ -313,19 +313,33 @@ struct HomeView: View {
     /// After a milestone is reached, and not while a slip is fresh. The first look ever
     /// only records where the person already is.
     private func checkForReview() {
-        guard let habit, let stats, celebration == nil, catchUp == nil else { return }
+        guard let habit, let stats else { return }
         let decision = ReviewPrompt.decide(
             finishedFreeDays: stats.finishedFreeDays,
             last: habit.lastReviewMilestone,
-            recentSlip: sproutIsThirsty
+            recentSlip: sproutIsThirsty,
+            busy: isBusy
         )
-        habit.lastReviewMilestone = decision.remember
-        guard decision.ask else { return }
+        guard decision.ask else {
+            habit.lastReviewMilestone = decision.remember
+            return
+        }
         Task {
             // A beat after the screen settles, so it never lands on top of a sheet.
             try? await Task.sleep(for: .seconds(1.5))
+            // A craving opened from the Lock Screen arrives just after the app does. If
+            // anything opened in the meantime, keep the milestone for the next calm look.
+            guard !isBusy else { return }
+            habit.lastReviewMilestone = decision.remember
             requestReview()
         }
+    }
+
+    /// Anything on top of Home: a craving, a slip, the catch-up question, a sheet.
+    private var isBusy: Bool {
+        showingCraving || router.pendingCraving || loggingSlip || pendingSlip
+            || catchUp != nil || celebration != nil || showingSettings
+            || planRoute != nil || showingPaywall
     }
 
     // MARK: - Pieces

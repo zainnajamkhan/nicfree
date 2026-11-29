@@ -30,3 +30,50 @@ struct ReviewPromptTests {
         #expect(slip.remember == 14)
     }
 }
+
+/// The gates added with the busy check: one ask per milestone, never on top of a flow.
+@Suite("Review prompt gating")
+struct ReviewPromptGatingTests {
+
+    @Test("A milestone already asked about never asks again, even at the same count")
+    func reviewNeverRepeats() {
+        for days in [7, 8, 13] {
+            #expect(!ReviewPrompt.decide(finishedFreeDays: days, last: 7, recentSlip: false).ask)
+        }
+    }
+
+    @Test("Days away that pass several milestones ask once, for the biggest")
+    func reviewSkipsToBiggest() {
+        let decision = ReviewPrompt.decide(finishedFreeDays: 31, last: 3, recentSlip: false)
+        #expect(decision.ask)
+        #expect(decision.remember == 30)
+    }
+
+    @Test("1 and 3 days are remembered but never ask")
+    func reviewEarlyMilestonesRemembered() {
+        let one = ReviewPrompt.decide(finishedFreeDays: 1, last: 0, recentSlip: false)
+        #expect(!one.ask && one.remember == 1)
+        let three = ReviewPrompt.decide(finishedFreeDays: 3, last: 1, recentSlip: false)
+        #expect(!three.ask && three.remember == 3)
+    }
+
+    @Test("Nothing is decided while a craving, slip or sheet is open")
+    func reviewWaitsWhileBusy() {
+        let busy = ReviewPrompt.decide(finishedFreeDays: 14, last: 7, recentSlip: false, busy: true)
+        #expect(!busy.ask)
+        #expect(busy.remember == 7)
+        let firstLookBusy = ReviewPrompt.decide(finishedFreeDays: 14, last: nil, recentSlip: false, busy: true)
+        #expect(firstLookBusy.remember == nil)
+        // Once calm, the same milestone still asks.
+        #expect(ReviewPrompt.decide(finishedFreeDays: 14, last: busy.remember, recentSlip: false).ask)
+    }
+
+    @Test("Moving the quit day later never asks on the way back up")
+    func reviewAfterQuitDayMoves() {
+        let moved = ReviewPrompt.decide(finishedFreeDays: 2, last: 14, recentSlip: false)
+        #expect(!moved.ask)
+        #expect(moved.remember == 14)
+        #expect(!ReviewPrompt.decide(finishedFreeDays: 14, last: moved.remember, recentSlip: false).ask)
+        #expect(ReviewPrompt.decide(finishedFreeDays: 30, last: moved.remember, recentSlip: false).ask)
+    }
+}

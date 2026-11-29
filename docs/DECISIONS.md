@@ -309,6 +309,10 @@ image for the share sheet. Nothing is posted by the app.
 
 **Review prompt after milestones of a week or more (2026-11-06)**, never with a slip today or
 yesterday. The first look at Home only records where someone already is.
+2026-11-29: it also waits while anything is open over Home (a craving from the Lock Screen, a
+slip, any sheet), and the milestone is only marked as asked once the prompt is actually
+requested. 1 and 3 days stay out: iOS shows it three times a year at most, and asking at 1, 3
+and 7 would use all three in the first week.
 
 **Widget reads a snapshot, never the store (2026-11-06).** Moving the SwiftData store into an
 App Group container would be a migration, which rule 10 says not to risk for a widget.
