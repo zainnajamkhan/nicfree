@@ -509,7 +509,7 @@ struct PlanComposer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.m) {
             ChoicePicker(
-                options: CravingTrigger(rawValue: moment).map(PlanContent.suggestions) ?? [],
+                options: CravingTrigger(rawValue: moment).map { PlanContent.suggestions(for: $0) } ?? [],
                 choice: $action,
                 label: "What I’ll do"
             )

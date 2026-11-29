@@ -3,6 +3,7 @@ import Testing
 
 @testable import NicFree
 
+@MainActor
 @Suite("Quit plan")
 struct QuitPlanTests {
 
