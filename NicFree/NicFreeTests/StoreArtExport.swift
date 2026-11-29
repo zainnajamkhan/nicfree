@@ -9,7 +9,7 @@ import Testing
 @Suite("Store art")
 struct StoreArtExport {
 
-    private static let folder = ProcessInfo.processInfo.environment["ART_DIR"]
+    nonisolated private static let folder = ProcessInfo.processInfo.environment["ART_DIR"]
 
     private func write(_ view: some View, size: CGSize, scale: CGFloat, to name: String) throws {
         let renderer = ImageRenderer(content: view.frame(width: size.width, height: size.height).environment(\.colorScheme, .light))
