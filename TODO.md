@@ -3,6 +3,14 @@
 Branch: feature/guided-plan (uncommitted work). Shipped: 1.1.1 build 5. Updated 2026-11-29.
 Growth work (review gating, share message, ASO and monetization drafts) on `feature/growth`, branched from `feature/guided-plan`.
 
+## Release 1.1.2 blockers
+Metadata-only release on `release/1.1.2`, cut from tag `v1.1.1-build5` so none of the 1.2 work ships. DRAFT 2026-12-10: Zain to confirm, edit or discard each.
+- [x] Version 1.1.2 build 7 (app and widget); Release archive builds clean
+- [ ] Zain picks name, subtitle and keywords (proposal and Apple Ads popularity in `docs/aso.md`, 2026-12-10)
+- [ ] es-MX name drops "Zyn" (trademark in a field the US store indexes)
+- [ ] Description and promo text checked against the chosen name and subtitle
+- [ ] Zain uploads build 7 and submits; tag `v1.1.2-build7`; merge `release/1.1.2` to main
+
 ## Release 1.2 blockers
 DRAFT from recent commits: Zain to confirm, edit or discard each. Not release-ready until every item is `[x]` or `[~] discarded (date)` by Zain.
 - [ ] Guided 14-day plan finished and merged (daily missions, first three days free): commit the current uncommitted work

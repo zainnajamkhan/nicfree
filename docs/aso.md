@@ -97,3 +97,29 @@ US Spanish searches, put it back in place of `pod`.
 3. Keywords only change with a new version, so these go out with 1.2.
 4. Two to four weeks after release, compare search impressions per day against the old
    10 to 20 (App Store Connect → App Analytics → Sources → App Store Search).
+
+## Apple Ads search popularity, US, 2026-12-10
+
+Read from the Add Keywords screen of an unsaved Apple Ads draft (US only). Popularity is 1 to 5.
+
+| Popularity | Terms |
+|---|---|
+| 3 | quit smoking, smoke free, zyn*, velo* |
+| 2 | pouch tracker, quit zyn*, zyn tracker* |
+| 1 | nicotine pouches, nicotine pouch, quit nicotine pouches, quit pouches, pouch counter, quit nicotine, nicotine, nicotine free, nicotine tracker, nicotine counter, nicotine withdrawal, nicotine cravings, nicotine addiction, quit snus, snus, quit vaping, quit vape, vape tracker, vape counter, puff counter, quit tracker, sober tracker, cravings, quit chewing tobacco, on pouches, zyn counter, quit zyn app, stop zyn |
+
+\* Trademarks: out of every field.
+
+Almost every niche term sits at the floor, so no single phrase carries the listing. The two
+non-trademark terms above the floor are **smoke free** (no field has `smoke` today) and
+**pouch tracker**. The current en-US keyword field repeats `vape` from the name.
+
+### 1.1.2 proposal (for Zain to pick)
+
+| Field | Limit | Proposal | Count |
+|---|---|---|---|
+| Name | 30 | NicFree: Quit Nicotine Pouches | 30 |
+| Subtitle | 30 | Vape & smoke free day tracker | 29 |
+| Keywords | 100 | `vaping,snus,smoking,cigarette,tobacco,counter,craving,withdrawal,habit,sober,puff,stop,money,saved` | 98 |
+
+No word repeats across the three. The app supports cigarettes (onboarding), so "smoke free" is honest.
