@@ -1,9 +1,22 @@
 # NicFree TODO
 
-Branch: feature/guided-plan (uncommitted work). Shipped: 1.1.1 build 5. Updated 2026-11-29.
-Growth work (review gating, share message, ASO and monetization drafts) on `feature/growth`, branched from `feature/guided-plan`.
+Shipped: **1.2 build 6**, live on the App Store. Uploaded 2026-11-25 01:00 from `feature/guided-plan` at `9a2b2fa` (tagged `v1.2-build6`, found 2026-12-11). Updated 2026-12-11.
+Growth work (review gating, share message, ASO and monetization drafts) on `feature/growth`, 8 commits past the shipped tag, not shipped.
+`main` is still at 1.1.0: merging `v1.2-build6` into it is Zain's call.
+
+**First sale, 2026-12-10:** one unlock, United Kingdom, App Store Search, iPhone on iOS 27.2, downloaded and bought the same day, $9 proceeds, no refund as of 2026-12-11. Last 30 days: 388 impressions, 91 page views, 15 first-time downloads (4 from Pakistan), 10.6% conversion. Reach is the bottleneck, so ASO comes next.
+
+## Release 1.2.1 blockers
+DRAFT 2026-12-11: Zain to confirm, edit or discard each. Replaces 1.1.2, which the store won't accept now that 1.2 is live. Cut `release/1.2.1` from `v1.2-build6`.
+- [ ] Zain decides whether the growth code (review gating, share message, `AppLinks.appStore`) ships in 1.2.1 or it stays metadata only
+- [ ] Version 1.2.1 build 8 (app and widget); Release archive builds clean
+- [ ] Zain picks name, subtitle and keywords (`docs/aso.md`)
+- [ ] es-MX name drops "Zyn"
+- [ ] Description and promo text checked against the chosen name and subtitle
+- [ ] Zain uploads and submits; tag `v1.2.1-build8`
 
 ## Release 1.1.2 blockers
+Can't ship anymore: 1.2 is live and the store only accepts a higher version. Items moved to 1.2.1 above. Only Zain discards these.
 Metadata-only release on `release/1.1.2`, cut from tag `v1.1.1-build5` so none of the 1.2 work ships. DRAFT 2026-12-10: Zain to confirm, edit or discard each.
 - [x] Version 1.1.2 build 7 (app and widget); Release archive builds clean
 - [ ] Zain picks name, subtitle and keywords (proposal and Apple Ads popularity in `docs/aso.md`, 2026-12-10)
@@ -12,6 +25,7 @@ Metadata-only release on `release/1.1.2`, cut from tag `v1.1.1-build5` so none o
 - [ ] Zain uploads build 7 and submits; tag `v1.1.2-build7`; merge `release/1.1.2` to main
 
 ## Release 1.2 blockers
+**1.2 shipped (build 6, 2026-11-25) with the open items below.** Zain to tick, or discard with a date, what still matters; anything that does goes into 1.2.1.
 DRAFT from recent commits: Zain to confirm, edit or discard each. Not release-ready until every item is `[x]` or `[~] discarded (date)` by Zain.
 - [ ] Guided 14-day plan finished and merged (daily missions, first three days free): commit the current uncommitted work
 - [ ] Onboarding one-question-per-screen ends on the plan: device check
