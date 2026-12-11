@@ -7,8 +7,7 @@ import Foundation
 
 /// Links that leave the app. The one place to change them.
 enum AppLinks {
-    /// The App Store page, added to shared milestone cards. Nil leaves the link out, so a
-    /// share never carries a broken URL. Fill in the real one, for example
-    /// `URL(string: "https://apps.apple.com/app/id0000000000")`.
-    static let appStore: URL? = nil
+    /// The App Store page, added to shared milestone cards. Optional so a share can leave
+    /// the link out rather than carry a broken URL. App ID from App Store Connect.
+    static let appStore: URL? = URL(string: "https://apps.apple.com/app/id6826886983")
 }
