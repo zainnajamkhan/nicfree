@@ -3,7 +3,7 @@ import Testing
 
 @testable import NicFree
 
-/// When to ask for a review: after a milestone of a week or more, never after a slip.
+/// When to ask for a review: after a milestone of three days or more, never after a slip.
 @Suite("Review prompt")
 struct ReviewPromptTests {
 
@@ -14,7 +14,7 @@ struct ReviewPromptTests {
         #expect(!decision.ask)
     }
 
-    @Test("A new milestone of a week or more asks once")
+    @Test("A new milestone of three days or more asks once")
     func reviewAsksOnce() {
         let first = ReviewPrompt.decide(finishedFreeDays: 7, last: 3, recentSlip: false)
         #expect(first.ask && first.remember == 7)
@@ -22,9 +22,10 @@ struct ReviewPromptTests {
         #expect(!again.ask)
     }
 
-    @Test("Early milestones and fresh slips never ask")
+    @Test("Day 1 and fresh slips never ask")
     func reviewHoldsBack() {
-        #expect(!ReviewPrompt.decide(finishedFreeDays: 3, last: 1, recentSlip: false).ask)
+        #expect(!ReviewPrompt.decide(finishedFreeDays: 1, last: 0, recentSlip: false).ask)
+        #expect(!ReviewPrompt.decide(finishedFreeDays: 3, last: 1, recentSlip: true).ask)
         let slip = ReviewPrompt.decide(finishedFreeDays: 14, last: 7, recentSlip: true)
         #expect(!slip.ask)
         #expect(slip.remember == 14)
@@ -49,12 +50,12 @@ struct ReviewPromptGatingTests {
         #expect(decision.remember == 30)
     }
 
-    @Test("1 and 3 days are remembered but never ask")
+    @Test("Day 1 is remembered but never asks; day 3 asks")
     func reviewEarlyMilestonesRemembered() {
         let one = ReviewPrompt.decide(finishedFreeDays: 1, last: 0, recentSlip: false)
         #expect(!one.ask && one.remember == 1)
         let three = ReviewPrompt.decide(finishedFreeDays: 3, last: 1, recentSlip: false)
-        #expect(!three.ask && three.remember == 3)
+        #expect(three.ask && three.remember == 3)
     }
 
     @Test("Nothing is decided while a craving, slip or sheet is open")

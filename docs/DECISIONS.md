@@ -313,6 +313,9 @@ yesterday. The first look at Home only records where someone already is.
 slip, any sheet), and the milestone is only marked as asked once the prompt is actually
 requested. 1 and 3 days stay out: iOS shows it three times a year at most, and asking at 1, 3
 and 7 would use all three in the first week.
+2026-12-11 (Zain): it asks from day 3. With about 15 downloads a month most people never reach
+day 7, so they were never asked. Day 1 still stays out. iOS's three-a-year cap means the asks
+land on 3, 7 and 14, and 30 usually gets none.
 
 **Widget reads a snapshot, never the store (2026-11-06).** Moving the SwiftData store into an
 App Group container would be a migration, which rule 10 says not to risk for a widget.

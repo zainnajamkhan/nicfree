@@ -9,8 +9,9 @@ import Foundation
 /// slip. Apple also caps how often the system shows the prompt, so asking is cheap.
 enum ReviewPrompt {
 
-    /// A week is the first milestone worth asking about.
-    static let smallestMilestone = 7
+    /// Three free days is the first milestone worth asking about. Most people who stop
+    /// using the app do it before a week, so waiting for 7 meant most were never asked.
+    static let smallestMilestone = 3
 
     /// The milestone to remember, and whether to ask now.
     ///
@@ -18,8 +19,8 @@ enum ReviewPrompt {
     /// `busy` is true while a craving, slip or any other sheet is open: nothing is decided
     /// then, so the milestone is still there to ask about on the next calm look.
     ///
-    /// 1 and 3 days never ask. iOS shows the prompt at most three times a year, and asking
-    /// at 1, 3 and 7 would spend all three in the first week, before 14 and 30.
+    /// Day 1 never asks: one free day is too little to rate. iOS shows the prompt at most
+    /// three times a year, so the asks land on 3, 7 and 14, and 30 is usually spent.
     static func decide(
         finishedFreeDays: Int,
         last: Int?,
