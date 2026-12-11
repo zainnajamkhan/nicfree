@@ -85,7 +85,7 @@ Un plan de 14 jours pour la période la plus dure.
 
 ## Description
 
-*Promotional text for the 1.1.1 launch, changeable any time without review (161/170):* Now in English, Svenska, Deutsch, Español, Français and العربية. Your free days only ever add up, and a slip never wipes them out. One purchase, no subscription.
+*Promotional text, written for the 1.1.1 launch and still the current one (check App Store Connect), changeable any time without review (161/170):* Now in English, Svenska, Deutsch, Español, Français and العربية. Your free days only ever add up, and a slip never wipes them out. One purchase, no subscription.
 
 
 Quit vaping, nicotine pouches or cigarettes without the guilt trip.

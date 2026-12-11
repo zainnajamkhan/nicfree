@@ -6,7 +6,7 @@ This file holds only what changes behaviour; the reasoning lives in `docs/`.
 **The product is NicFree**, everywhere: the Xcode project, targets, module, types and every
 screen. It was called Cairn until 2026-10-22, which is why older commits say Cairn.
 
-**Status:** 1.1.1 (build 5) is the shipped version. Guided 14-day plan, onboarding and craving shortcuts are in progress on `feature/guided-plan`. **Next work item and release blockers: `TODO.md`.** Shared rules (working style, release gate) are in `~/.claude/CLAUDE.md`. `LAUNCH.md` is the v1 history. Anything out of scope goes on the later list in `TODO.md`, not into the code.
+**Status:** 1.2 (build 6) is the shipped version (tag `v1.2-build6`, live since late Nov 2026). 1.2.1 (build 8: growth work plus new name, subtitle and keywords) is being prepared on `release/1.2.1`. **The newest `v*-build*` tag is the single source of truth for what shipped;** this line and TODO.md's "Shipped" line follow it, and `tools/release-check.sh` flags any drift. **Next work item and release blockers: `TODO.md`.** Shared rules (working style, release gate) are in `~/.claude/CLAUDE.md`. `LAUNCH.md` is the v1 history. Anything out of scope goes on the later list in `TODO.md`, not into the code.
 
 ## Where things are
 
@@ -93,6 +93,14 @@ Breaking any of these breaks the product, not just a screen.
   membership. Put a file in the right folder and it is in the right target. Never edit
   target membership by hand.
 - Widget membership, store graphics, preview videos and DEBUG launch flags: `docs/BUILD.md`.
+
+## Release state
+
+- The newest `v<version>-build<build>` tag is what shipped. CLAUDE.md's Status line, TODO.md's
+  "Shipped" line and `main` follow it. `tools/release-check.sh` checks all of that plus the live
+  App Store version, and `/start`, `/wrap` and `/ship` run it. A DRIFT line is fixed before other work.
+- Every upload gets its tag the same day, from `/ship` step 5, even when Zain archives in Xcode.
+  1.2 went out untagged and the repo said 1.1.1 for two weeks.
 
 ## Traps already hit, do not repeat
 

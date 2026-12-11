@@ -2,14 +2,14 @@
 
 Shipped: **1.2 build 6**, live on the App Store. Uploaded 2026-11-25 01:00 from `feature/guided-plan` at `9a2b2fa` (tagged `v1.2-build6`, found 2026-12-11). Updated 2026-12-11.
 Growth work (review gating, share message, ASO and monetization drafts) on `feature/growth`, 8 commits past the shipped tag, not shipped.
-`main` is still at 1.1.0: merging `v1.2-build6` into it is Zain's call.
+`main` is at `v1.2-build6` (fast-forwarded 2026-12-11). `tools/release-check.sh` keeps the tag, these lines, `main` and the live App Store version in step.
 
 **First sale, 2026-12-10:** one unlock, United Kingdom, App Store Search, iPhone on iOS 27.2, downloaded and bought the same day, $9 proceeds, no refund as of 2026-12-11. Last 30 days: 388 impressions, 91 page views, 15 first-time downloads (4 from Pakistan), 10.6% conversion. Reach is the bottleneck, so ASO comes next.
 
 ## Release 1.2.1 blockers
-DRAFT 2026-12-11: Zain to confirm, edit or discard each. Replaces 1.1.2, which the store won't accept now that 1.2 is live. Cut `release/1.2.1` from `v1.2-build6`.
-- [ ] Zain decides whether the growth code (review gating, share message, `AppLinks.appStore`) ships in 1.2.1 or it stays metadata only
-- [ ] Version 1.2.1 build 8 (app and widget); Release archive builds clean
+DRAFT 2026-12-11: Zain to confirm, edit or discard each. Replaces 1.1.2, which the store won't accept now that 1.2 is live. On `release/1.2.1`, cut from `feature/growth` (shipped 1.2 plus the growth work).
+- [x] Zain decides whether the growth code ships in 1.2.1: yes, release everything (2026-12-11)
+- [ ] Version 1.2.1 build 8 (app and widget; 1.2 shipped the widget as 1.1.1); Release archive builds clean
 - [ ] Zain picks name, subtitle and keywords (`docs/aso.md`)
 - [ ] es-MX name drops "Zyn"
 - [ ] Description and promo text checked against the chosen name and subtitle
@@ -44,7 +44,7 @@ DRAFT from recent commits: Zain to confirm, edit or discard each. Not release-re
 
 ## Later
 - [ ] Growth (`feature/growth`, 2026-11-29). Zain to decide whether any of these become 1.2 blockers:
-  - [ ] Fill in `AppLinks.appStore` (`NicFree/NicFree/App/AppLinks.swift`). Until then shares carry no link.
+  - [x] Fill in `AppLinks.appStore`: `https://apps.apple.com/app/id6826886983` (2026-12-11, ships in 1.2.1)
   - [ ] Paste the keyword drafts from `docs/aso.md` into App Store Connect (en-US and es-MX) with 1.2, then move them into `docs/LISTING.md`.
   - [ ] On device: share from a reached milestone on Path and from Home's milestone card. Check the message and link in Messages.
   - [ ] Read `docs/monetization-plan.md`. No code until search impressions move.

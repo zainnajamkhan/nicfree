@@ -1,1 +1,1 @@
-Read CLAUDE.md and TODO.md (LAUNCH.md only if TODO.md points to it). Check the current git branch. Summarize the next item in two lines, then do it.
+Run `tools/release-check.sh` first. If it prints any DRIFT line, show those lines to Zain and fix the drift before anything else (tagging a shipped commit or moving `main` needs his OK). Then read CLAUDE.md and TODO.md (LAUNCH.md only if TODO.md points to it). Check the current git branch. Summarize the next item in two lines, then do it.

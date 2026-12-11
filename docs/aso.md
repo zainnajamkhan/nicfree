@@ -114,7 +114,9 @@ Almost every niche term sits at the floor, so no single phrase carries the listi
 non-trademark terms above the floor are **smoke free** (no field has `smoke` today) and
 **pouch tracker**. The current en-US keyword field repeats `vape` from the name.
 
-### 1.1.2 proposal (for Zain to pick)
+### 1.2.1 proposal (for Zain to pick)
+
+Written for 1.1.2, which can't ship now that 1.2 is live. It goes out with 1.2.1 instead.
 
 | Field | Limit | Proposal | Count |
 |---|---|---|---|
