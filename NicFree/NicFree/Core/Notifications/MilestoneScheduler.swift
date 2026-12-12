@@ -26,12 +26,19 @@ enum MilestoneScheduler {
         await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
     }
 
+    /// Asks if it's never been asked. False means notes are off in iPhone Settings.
+    static func ensureAuthorized() async -> Bool {
+        if await authorizationStatus() == .notDetermined { _ = await requestAuthorization() }
+        let status = await authorizationStatus()
+        return status == .authorized || status == .provisional
+    }
+
     static func requestAuthorization() async -> Bool {
         let granted = (try? await UNUserNotificationCenter.current()
             .requestAuthorization(options: [.alert, .sound])) ?? false
         // Schedule now, not at the next change in the count.
         if granted, let last = lastInputs {
-            await reschedule(finishedFreeDays: last.finished, todayUsed: last.todayUsed, startsInDays: last.startsIn)
+            await reschedule(finishedFreeDays: last.finished, todayUsed: last.todayUsed, startsInDays: last.startsIn, isOn: last.isOn)
         }
         return granted
     }
@@ -40,7 +47,7 @@ enum MilestoneScheduler {
 
     /// The inputs of the last schedule, so granting permission can schedule straight away
     /// instead of waiting for the free day count to change.
-    private static var lastInputs: (finished: Int, todayUsed: Bool, startsIn: Int)?
+    private static var lastInputs: (finished: Int, todayUsed: Bool, startsIn: Int, isOn: Bool)?
 
     /// Days from today (at 10:00) on which each upcoming milestone should be announced.
     ///
@@ -63,10 +70,14 @@ enum MilestoneScheduler {
         return offsets
     }
 
-    static func reschedule(finishedFreeDays: Int, todayUsed: Bool, startsInDays: Int = 0, calendar: Calendar = .current) async {
-        lastInputs = (finishedFreeDays, todayUsed, startsInDays)
+    static func reschedule(finishedFreeDays: Int, todayUsed: Bool, startsInDays: Int = 0, isOn: Bool = true, calendar: Calendar = .current) async {
+        lastInputs = (finishedFreeDays, todayUsed, startsInDays, isOn)
 
         let center = UNUserNotificationCenter.current()
+        guard isOn else {
+            center.removePendingNotificationRequests(withIdentifiers: milestones.map { "milestone-\($0)" })
+            return
+        }
         guard await authorizationStatus() == .authorized else { return }
 
         let offsets = announcementOffsets(finishedFreeDays: finishedFreeDays, todayUsed: todayUsed, startsInDays: startsInDays)

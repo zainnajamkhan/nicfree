@@ -478,7 +478,7 @@ struct OnboardingView: View {
                 }
                 .font(Typeface.label)
                 .foregroundStyle(Palette.inkSoft)
-                Text(PlanContent.title(step.mission, form: form(for: unit)))
+                Text(PlanContent.title(step.mission, form: unit.form))
                     .font(Typeface.row)
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -495,7 +495,7 @@ struct OnboardingView: View {
             Toggle(isOn: $planTip) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("A short tip each morning").font(Typeface.row).foregroundStyle(Palette.ink)
-                    Text("One note a day from your 14-day plan. Off unless you turn it on.")
+                    Text("Your mission for the day. Off unless you turn it on.")
                         .font(.footnote)
                         .foregroundStyle(Palette.inkSoft)
                 }
@@ -528,7 +528,7 @@ struct OnboardingView: View {
 
     private var profile: QuitPlan.Profile {
         QuitPlan.Profile(
-            form: form(for: unit),
+            form: unit.form,
             triggers: expected,
             triedBefore: triedBefore ?? false,
             setbacks: triedBefore == true ? setbacks : [],
@@ -631,7 +631,7 @@ struct OnboardingView: View {
     private var unitsPerWeek: Double { perDay ? amount * 7 : amount }
 
     /// Pouches and cigarettes are counted per day; vaping per week.
-    private var perDay: Bool { unit == .pouch || unit == .cigarette }
+    private var perDay: Bool { unit.isCountedPerDay }
 
     /// Names the exact thing picked on the first step, so the question reads as a follow-on.
     private var amountQuestion: LocalizedStringKey {
@@ -666,13 +666,6 @@ struct OnboardingView: View {
         }
     }
 
-    private func form(for unit: ConsumptionUnit) -> NicotineForm {
-        switch unit {
-        case .pouch: .pouch
-        case .cigarette: .cigarette
-        default: .vape
-        }
-    }
 
     private var currencyCode: String {
         Locale.current.currency?.identifier ?? "USD"
@@ -736,7 +729,7 @@ struct OnboardingView: View {
         guard ((try? context.fetchCount(FetchDescriptor<Habit>())) ?? 0) == 0 else { return }
         finished = true
         let habit = Habit(
-            form: form(for: unit),
+            form: unit.form,
             unit: unit,
             baselineUnitsPerWeek: unitsPerWeek,
             costPerUnit: (weeklySpend ?? 0) / unitsPerWeek,
@@ -772,6 +765,19 @@ struct OnboardingView: View {
 extension ConsumptionUnit {
     /// Sensible defaults so onboarding never asks about milligrams. Editable in Settings
     /// for anyone who cares about the exact figure.
+    var form: NicotineForm {
+        switch self {
+        case .pouch: .pouch
+        case .cigarette: .cigarette
+        case .session: .shisha
+        case .disposable, .pod, .millilitre: .vape
+        }
+    }
+
+    /// Pouches and cigarettes are counted by the day, vapes by the week, because that's how
+    /// people describe them.
+    var isCountedPerDay: Bool { self == .pouch || self == .cigarette }
+
     var defaultNicotineMg: Double {
         switch self {
         case .disposable, .pod: 40
@@ -785,5 +791,5 @@ extension ConsumptionUnit {
 
 #Preview {
     OnboardingView()
-        .modelContainer(for: [Habit.self, DayRecord.self, CravingEvent.self, CopingPlan.self], inMemory: true)
+        .modelContainer(for: AppModels.all, inMemory: true)
 }

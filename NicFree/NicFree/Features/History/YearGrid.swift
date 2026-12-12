@@ -16,6 +16,8 @@ import SwiftUI
 /// grid needs no special handling for Arabic while `FlowLayout` does.
 struct YearGrid: View {
     let points: [QuitStats.DayPoint]
+    /// The newest months to show. Nil shows them all.
+    var monthLimit: Int?
     var calendar: Calendar = .current
 
     private let spacing: CGFloat = 6
@@ -43,7 +45,7 @@ struct YearGrid: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
-            ForEach(months) { month in
+            ForEach(months.prefix(monthLimit ?? months.count)) { month in
                 VStack(alignment: .leading, spacing: Space.s) {
                     Text(month.id.formatted(.dateTime.month(.wide).year()))
                         .font(Typeface.row)
@@ -87,20 +89,25 @@ struct YearGrid: View {
     @ViewBuilder
     private func cell(for point: QuitStats.DayPoint) -> some View {
         let isToday = calendar.isDateInToday(point.date)
-        Group {
-            if point.wasUsed {
-                RoundedRectangle(cornerRadius: 7)
-                    .fill(Palette.clayQuiet)
-                    .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Palette.clay, lineWidth: 2))
-            } else if isToday {
-                Circle().strokeBorder(Palette.leaf, lineWidth: 3)
-            } else {
-                Circle().fill(Palette.leaf)
+        Text(calendar.component(.day, from: point.date).formatted())
+            .font(Typeface.label)
+            .monospacedDigit()
+            .foregroundStyle(point.wasUsed || isToday ? Palette.ink : Palette.onAccent)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background {
+                if point.wasUsed {
+                    RoundedRectangle(cornerRadius: 9)
+                        .fill(Palette.clayQuiet)
+                        .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(Palette.clay, lineWidth: 2))
+                } else if isToday {
+                    Circle().strokeBorder(Palette.leaf, lineWidth: 3)
+                } else {
+                    Circle().fill(Palette.accent)
+                }
             }
-        }
-        // A little smaller than the cell, so a month of free days reads as dots, not a slab.
-        .padding(4)
-        .aspectRatio(1, contentMode: .fit)
+            .padding(2)
+            .aspectRatio(1, contentMode: .fit)
         .accessibilityElement()
         .accessibilityLabel(label(for: point, isToday: isToday))
     }

@@ -4,105 +4,49 @@
 //
 
 import SwiftUI
-import SwiftData
 import Charts
 
-/// Personal evidence instead of generic reassurance: their cravings, their triggers,
-/// their hours. Every number comes from `CravingInsights`; this view only lays it out.
-///
-/// The paid screen. Locked, it says what is inside and offers the unlock once.
-struct InsightsView: View {
-    @Environment(PurchaseStore.self) private var store
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    @Query(sort: \CravingEvent.occurredAt) private var cravings: [CravingEvent]
-
-    @State private var showingPaywall = false
-
-    private var insights: CravingInsights {
-        CravingInsights(
-            events: cravings.map {
-                CravingInsights.Event(
-                    occurredAt: $0.occurredAt,
-                    heldOutSeconds: $0.heldOutSeconds,
-                    resisted: $0.resisted,
-                    trigger: $0.triggerRaw
-                )
-            }
-        )
-    }
+/// Personal evidence instead of generic reassurance: their cravings, their triggers, their
+/// hours. Every number comes from `CravingInsights`; this only lays it out, inside Progress.
+/// Part of the unlock.
+struct InsightsCards: View {
+    let insights: CravingInsights
 
     var body: some View {
-        Screen {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.m) {
-                    if !store.isUnlocked {
-                        LockedInsightsPreview()
-                    } else if insights.count == 0 {
-                        empty
-                    } else {
-                        cards(insights)
-                    }
-                }
-                .padding(.vertical, Space.m)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !store.isUnlocked { UnlockBar { showingPaywall = true } }
-            }
-        }
-        .navigationTitle("Insights")
-        .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showingPaywall) { PaywallView() }
-    }
-
-    // MARK: - Cards
-
-    @ViewBuilder
-    private func cards(_ insights: CravingInsights) -> some View {
-        if sizeClass == .regular {
-            // iPad: two columns of cards.
-            HStack(alignment: .top, spacing: Space.l) {
-                VStack(spacing: Space.l) {
-                    cravingsCard(insights)
-                    hourCard(insights)
-                    weeklyCard(insights)
-                }
-                .frame(maxWidth: .infinity)
-                VStack(spacing: Space.l) {
-                    triggersCard(insights)
-                }
-                .frame(maxWidth: .infinity)
-            }
+        if insights.count == 0 {
+            empty
         } else {
-            VStack(spacing: Space.m) {
-                cravingsCard(insights)
-                triggersCard(insights)
-                hourCard(insights)
-                weeklyCard(insights)
-            }
+            cravingsCard(insights)
+            triggersCard(insights)
+            hourCard(insights)
         }
     }
 
     private var empty: some View {
-        card("Nothing here yet") {
+        CardSection("Cravings") {
             Text("Your insights fill in as you log cravings. Next time one hits, tap “I'm having a craving.”")
                 .font(Typeface.row)
                 .foregroundStyle(Palette.inkSoft)
                 .fixedSize(horizontal: false, vertical: true)
+                .card()
         }
     }
 
     private func cravingsCard(_ insights: CravingInsights) -> some View {
         let recent = insights.resistedOfLast(12)
 
-        return card("Your cravings") {
-            HStack(alignment: .firstTextBaseline, spacing: Space.l) {
-                figure(duration(insights.averageHeldOutSeconds), "average length")
-                figure(String(localized: "\(recent.resisted) of \(recent.total)"), "recent ones ridden out")
+        return CardSection("Cravings") {
+            VStack(alignment: .leading, spacing: Space.m) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.l) {
+                    figure(String(localized: "\(recent.resisted) of \(recent.total)"), "recent ones ridden out")
+                    if insights.averageHeldOutSeconds > 0 {
+                        figure(duration(insights.averageHeldOutSeconds), "average length")
+                    }
+                }
+                SectionLabel("Each week")
+                weeklyChart(insights)
             }
-            Text("Average length counts the ones you rode out.")
-                .font(.caption)
-                .foregroundStyle(Palette.inkFaint)
+            .card()
         }
     }
 
@@ -111,8 +55,8 @@ struct InsightsView: View {
         let ranking = insights.triggerRanking
         if !ranking.isEmpty {
             let top = ranking.first?.count ?? 1
-            card("What sets them off") {
-                VStack(spacing: Space.s + 2) {
+            CardSection("What sets them off") {
+                VStack(spacing: Space.s + 4) {
                     ForEach(ranking.prefix(6), id: \.trigger) { item in
                         HStack(spacing: Space.s) {
                             Text(name(of: item.trigger))
@@ -134,6 +78,7 @@ struct InsightsView: View {
                         .accessibilityLabel("\(name(of: item.trigger)), \(item.count)")
                     }
                 }
+                .card()
             }
         }
     }
@@ -141,27 +86,29 @@ struct InsightsView: View {
     @ViewBuilder
     private func hourCard(_ insights: CravingInsights) -> some View {
         if let hour = insights.riskiestHour {
-            card("When they come") {
+            CardSection("When they come") {
+                VStack(alignment: .leading, spacing: Space.xs) {
                 Text("Most show up around \(hourLabel(hour)).")
                     .font(Typeface.voice)
                     .foregroundStyle(Palette.ink)
                 Text("A good time to have a plan ready.")
                     .font(Typeface.row)
                     .foregroundStyle(Palette.inkSoft)
+                }
+                .card()
             }
         }
     }
 
-    private func weeklyCard(_ insights: CravingInsights) -> some View {
+    private func weeklyChart(_ insights: CravingInsights) -> some View {
         let weeks = insights.weeklyCounts(weeks: 8)
 
-        return card("Each week") {
-            Chart(weeks, id: \.weekStart) { week in
+        return Chart(weeks, id: \.weekStart) { week in
                 BarMark(
                     x: .value("Week", week.weekStart, unit: .weekOfYear),
                     y: .value("Cravings", week.count)
                 )
-                .foregroundStyle(Palette.leaf)
+                .foregroundStyle(Palette.sky)
                 .cornerRadius(6)
             }
             .chartYAxis {
@@ -176,25 +123,11 @@ struct InsightsView: View {
                         .foregroundStyle(Palette.inkFaint)
                 }
             }
-            .frame(height: 160)
+            .frame(height: 130)
             .accessibilityLabel("Cravings per week, last eight weeks")
-        }
     }
 
     // MARK: - Pieces
-
-    private func card<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: Space.m) {
-            SectionLabel(title)
-            content()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Space.m + 4)
-        .overlay(
-            RoundedRectangle(cornerRadius: Radius.card)
-                .strokeBorder(Palette.hairline, lineWidth: 2)
-        )
-    }
 
     private func figure(_ value: String, _ caption: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -225,7 +158,10 @@ struct InsightsView: View {
 }
 
 #Preview {
-    NavigationStack { InsightsView() }
-        .environment(PurchaseStore())
-        .modelContainer(for: [Habit.self, DayRecord.self, CravingEvent.self, CopingPlan.self], inMemory: true)
+    ScrollView {
+        InsightsCards(insights: CravingInsights(events: (0..<8).map {
+            .init(occurredAt: .now.addingTimeInterval(Double($0) * -86_400), heldOutSeconds: 200, resisted: $0 != 3, trigger: "coffee")
+        }))
+        .padding()
+    }
 }

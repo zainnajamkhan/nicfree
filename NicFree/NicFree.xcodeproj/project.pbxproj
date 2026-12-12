@@ -63,6 +63,7 @@
 				Core/Widget/WidgetSnapshot.swift,
 				Design/Sprout.swift,
 				Design/Theme.swift,
+				Features/Craving/CravingActivity.swift,
 			);
 			target = B0F1A004302F21E10058E6A3 /* NicFreeWidgetExtension */;
 		};

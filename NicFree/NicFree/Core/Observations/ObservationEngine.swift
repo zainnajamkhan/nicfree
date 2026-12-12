@@ -25,10 +25,13 @@ enum ObservationEngine {
         stats: QuitStats,
         habit: Habit,
         cravings: CravingInsights,
+        showsTotals: Bool = true,
         on date: Date = Date(),
         calendar: Calendar = .current
     ) -> DailyObservation? {
+        // Today already shows the money beside the total, so it doesn't need saying twice.
         let candidates = eligible(stats: stats, habit: habit, cravings: cravings, on: date)
+            .filter { showsTotals || $0.id != "money" }
         guard !candidates.isEmpty else { return nil }
 
         // Seeded by the day, so the line is stable for the whole day and identical in the

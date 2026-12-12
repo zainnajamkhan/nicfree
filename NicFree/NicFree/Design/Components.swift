@@ -7,7 +7,7 @@ import SwiftUI
 
 // MARK: - Label
 
-/// Small, heavy, uppercase. Labels and data only, never sentences.
+/// A small quiet heading inside a card or above a field. Labels and data only, never sentences.
 struct SectionLabel: View {
     private let text: LocalizedStringKey
 
@@ -18,9 +18,7 @@ struct SectionLabel: View {
     var body: some View {
         Text(text)
             .font(Typeface.label)
-            .letterSpacing(1.0)
-            .textCase(.uppercase)
-            .foregroundStyle(Palette.inkFaint)
+            .foregroundStyle(Palette.inkSoft)
     }
 }
 
@@ -45,32 +43,20 @@ extension View {
 
 // MARK: - Buttons
 
-/// A solid edge under the button that it presses down into.
-private struct ChunkyStyle: ButtonStyle {
-    let fill: Color
-    let edge: Color
-    let foreground: Color
-
-    private let depth: CGFloat = 5
-
+/// The one filled button on a screen: a capsule, like the system's own prominent buttons.
+private struct FilledStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        let pressed = configuration.isPressed
         configuration.label
             .font(Typeface.button)
-            .textCase(.uppercase)
-            .letterSpacing(0.4)
-            .foregroundStyle(foreground)
-            .frame(maxWidth: .infinity)
-            .frame(minHeight: 58)
-            .background(fill, in: RoundedRectangle(cornerRadius: Radius.button))
-            .offset(y: pressed ? depth - 1 : 0)
-            .background(
-                RoundedRectangle(cornerRadius: Radius.button)
-                    .fill(edge)
-                    .offset(y: depth)
-            )
-            .padding(.bottom, depth)
-            .animation(.easeOut(duration: 0.08), value: pressed)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(Palette.onAccent)
+            .padding(.horizontal, Space.m)
+            .padding(.vertical, Space.s)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(Palette.accent, in: Capsule())
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
@@ -85,7 +71,7 @@ struct PrimaryButton: View {
 
     var body: some View {
         Button(action: action) { Text(title) }
-            .buttonStyle(ChunkyStyle(fill: Palette.accent, edge: Palette.accentDeep, foreground: Palette.onAccent))
+            .buttonStyle(FilledStyle())
     }
 }
 
@@ -101,16 +87,14 @@ struct SecondaryButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(Typeface.row)
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: 50)
-                .background(
-                    RoundedRectangle(cornerRadius: Radius.button)
-                        .strokeBorder(Palette.hairline, lineWidth: 2)
-                )
-                .foregroundStyle(Palette.inkSoft)
-                // The outline is only a stroke, so without this only the words take a tap.
-                .contentShape(RoundedRectangle(cornerRadius: Radius.button))
+                .font(Typeface.button)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, Space.m)
+                .padding(.vertical, Space.s)
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .background(Palette.raised, in: Capsule())
+                .foregroundStyle(Palette.ink)
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -143,36 +127,6 @@ struct StatRow: View {
     }
 }
 
-// MARK: - Stat chip
-
-/// A rounded pill with an icon and one number. Home shows three of them.
-struct StatChip: View {
-    let symbol: String
-    let value: String
-    let fill: Color
-    let tint: Color
-    let ink: Color
-    let label: LocalizedStringKey
-
-    var body: some View {
-        HStack(spacing: Space.xs + 2) {
-            Image(systemName: symbol)
-                .font(.callout.weight(.bold))
-                .foregroundStyle(tint)
-            Text(value)
-                .font(Typeface.chip)
-                .foregroundStyle(ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        }
-        .frame(maxWidth: .infinity, minHeight: 40)
-        .background(fill, in: Capsule())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
-        .accessibilityValue(value)
-    }
-}
-
 // MARK: - Chip
 
 struct Chip: View {
@@ -198,12 +152,11 @@ struct Chip: View {
                             Capsule().fill(Palette.accentQuiet)
                                 .overlay(Capsule().strokeBorder(Palette.leaf, lineWidth: 2))
                         } else {
-                            Capsule().strokeBorder(Palette.hairline, lineWidth: 2)
+                            Capsule().fill(Palette.raised)
                         }
                     }
                 )
-                .foregroundStyle(isOn ? Palette.ink : Palette.inkSoft)
-                // An unselected chip is only an outline; the whole pill must take the tap.
+                .foregroundStyle(Palette.ink)
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -230,6 +183,132 @@ struct StoneProgress: View {
         }
         .accessibilityElement()
         .accessibilityLabel("Step \(current + 1) of \(total)")
+    }
+}
+
+// MARK: - Cards and rows
+
+extension View {
+    /// The standard card: a filled rounded surface, no outline.
+    func card(padding: CGFloat = Space.m + 2) -> some View {
+        self.padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.card))
+    }
+}
+
+/// A title above a card or a group of rows, with room for one quiet action.
+struct CardSection<Content: View, Trailing: View>: View {
+    private let title: Text
+    private let content: Content
+    private let trailing: Trailing
+
+    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content, @ViewBuilder trailing: () -> Trailing) {
+        self.title = Text(title)
+        self.content = content()
+        self.trailing = trailing()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s + 2) {
+            HStack(alignment: .firstTextBaseline) {
+                title
+                    .font(Typeface.section)
+                    .foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                trailing
+            }
+            .padding(.horizontal, Space.m)
+            content
+        }
+    }
+}
+
+extension CardSection where Trailing == EmptyView {
+    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
+        self.init(title, content: content, trailing: { EmptyView() })
+    }
+}
+
+/// Rows on one card, with a hairline between them.
+struct RowGroup<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Group(subviews: content) { rows in
+                ForEach(rows) { row in
+                    row
+                    if row.id != rows.last?.id {
+                        Divider().overlay(Palette.hairline)
+                    }
+                }
+            }
+        }
+        .background(Palette.surface)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.card))
+    }
+}
+
+/// An icon on its colour, at the start of a row.
+struct IconBadge: View {
+    let symbol: String
+    var ink: Color = Palette.accent
+    var fill: Color = Palette.accentQuiet
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 34
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: size * 0.46, weight: .semibold))
+            .foregroundStyle(ink)
+            .frame(width: size, height: size)
+            .background(fill, in: RoundedRectangle(cornerRadius: Radius.badge))
+            .accessibilityHidden(true)
+    }
+}
+
+/// One row: something at the start, a title, a quiet second line, something at the end.
+struct InfoRow<Leading: View, Trailing: View>: View {
+    let title: String
+    var detail: String?
+    var isProminent = false
+    @ViewBuilder var leading: Leading
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: Space.s + 4) {
+            leading
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(isProminent ? Typeface.rowTitle : .body)
+                    .foregroundStyle(Palette.ink)
+                if let detail {
+                    Text(detail)
+                        .font(.subheadline)
+                        .foregroundStyle(Palette.inkSoft)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            trailing
+        }
+        .padding(.horizontal, Space.m)
+        .padding(.vertical, Space.s + 3)
+        .frame(minHeight: 54)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The small arrow that says a row opens something. Points the other way in Arabic.
+struct RowChevron: View {
+    var body: some View {
+        Image(systemName: "chevron.forward")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Palette.inkFaint)
+            .accessibilityHidden(true)
     }
 }
 
@@ -274,6 +353,50 @@ struct Screen<Content: View>: View {
             content
                 .padding(.horizontal, sizeClass == .regular ? Space.xl : Space.l)
                 .frame(maxWidth: sizeClass == .regular ? ContentWidth.wide : ContentWidth.readable)
+        }
+        .tint(Palette.accent)
+    }
+}
+
+// MARK: - Tab scaffold
+
+/// What the three tabs share: a large title that shrinks as it scrolls, one quiet line under
+/// it, the grouped ground, and Settings in the corner.
+struct TabScreen<Content: View>: View {
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    let title: LocalizedStringKey
+    var subtitle: String = ""
+    let habit: Habit?
+    @Binding var showingSettings: Bool
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                content
+                    .padding(.horizontal, sizeClass == .regular ? Space.xl : Space.m)
+                    .padding(.top, Space.s)
+                    .padding(.bottom, Space.l)
+                    .frame(maxWidth: sizeClass == .regular ? ContentWidth.wide : ContentWidth.readable)
+                    .frame(maxWidth: .infinity)
+            }
+            .background(Palette.ground)
+            .navigationTitle(title)
+            .navigationSubtitle(subtitle)
+            .toolbarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showingSettings = true } label: {
+                        Image(systemName: "gearshape")
+                    }
+                    .accessibilityLabel("Settings")
+                    .accessibilityIdentifier("settings")
+                }
+            }
+            .navigationDestination(isPresented: $showingSettings) {
+                if let habit { SettingsView(habit: habit) }
+            }
         }
         .tint(Palette.accent)
     }

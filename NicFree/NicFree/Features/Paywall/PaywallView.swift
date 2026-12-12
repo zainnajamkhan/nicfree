@@ -30,12 +30,28 @@ struct PaywallView: View {
     /// promise of one would be a lie.
     var hasPlan: Bool?
     @Query private var habits: [Habit]
+    @Query private var usedDays: [DayRecord]
 
     private var promisesPlan: Bool {
         if let hasPlan { return hasPlan }
-        guard let phase = habits.first?.planPhase else { return false }
-        return phase != .finished
+        guard let habit = habits.first else { return false }
+        return (habit.planDay ?? 1) < LaterPlan.lastDay
     }
+
+    /// Once the free days are behind them, it says what comes next instead of the app's name.
+    private var headline: LocalizedStringKey {
+        guard !showsSkip, promisesPlan, let habit = habits.first else { return "Unlock NicFree" }
+        let finished = QuitStats(quitStartedAt: habit.quitStartedAt, usedDays: Set(usedDays.map(\.day))).finishedFreeDays
+        return finished >= QuitPlan.freeDays && (habit.planDay ?? 0) <= QuitPlan.length
+            ? "You’ve done three days. Here’s the rest of the plan." : "Unlock NicFree"
+    }
+
+    /// What it costs them now. Onboarding passes it; afterwards it comes from what they saved.
+    private var spend: Double {
+        weeklySpend ?? habits.first.map { $0.costPerUnit * $0.baselineUnitsPerWeek } ?? 0
+    }
+
+    private var spendCurrency: String { habits.first?.currencyCode ?? currencyCode }
 
     /// At the end of onboarding: saves the habit, which swaps the screen underneath to Home
     /// while this cover slides away. Dismissing first left onboarding showing for a beat.
@@ -85,33 +101,27 @@ struct PaywallView: View {
                 .padding(.top, Space.l)
 
             VStack(spacing: Space.s) {
-                Text("Unlock NicFree")
+                Text(headline)
                     .font(Typeface.title)
                     .foregroundStyle(Palette.ink)
-                Text("One purchase. No subscription, ever.")
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("One purchase. No subscription, no account.")
                     .font(Typeface.voiceSmall)
                     .foregroundStyle(Palette.inkSoft)
             }
             .multilineTextAlignment(.center)
 
-            if let weeklySpend, weeklySpend > 0 {
-                costCard(weekly: weeklySpend)
-            }
-
             VStack(alignment: .leading, spacing: Space.m) {
                 if promisesPlan {
-                    feature("list.bullet.clipboard.fill", "Your 14-day plan", details ? "A two-minute mission each day, picked for you. Your first three days are free. The rest come with the unlock." : nil)
+                    feature("checklist", "A plan for your first 90 days", details ? "A two-minute mission each day for two weeks, then a lighter one to day 90. The first three days are free." : nil)
                 }
-                feature("chart.bar.fill", "Insights", details ? "See what sets off your cravings, when they show up and how long they last." : nil)
+                feature("bell.fill", "A heads-up before tough moments", details ? "Worked out from the cravings you log." : nil)
+                feature("chart.bar.fill", "What sets you off, and when", details ? "Your triggers, your hours, and how long cravings last." : nil)
                 feature("calendar", "Your full history", details ? "Every day since you stopped, and your total drawn over time." : nil)
-                feature("lock.fill", "Still private", details ? "Everything stays on this iPhone. No account, no tracking." : nil)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(Space.m + 4)
-            .overlay(
-                RoundedRectangle(cornerRadius: Radius.card)
-                    .strokeBorder(Palette.hairline, lineWidth: 2)
-            )
+            .card()
+
+            if spend > 0, let product = store.product { costCard(weekly: spend, price: product.displayPrice) }
 
             if let message = store.message {
                 Text(message)
@@ -161,23 +171,24 @@ struct PaywallView: View {
         .background(Palette.ground)
     }
 
-    /// A fact about the present, not a promise or a pressure: what it costs now.
-    private func costCard(weekly: Double) -> some View {
-        let format = FloatingPointFormatStyle<Double>.Currency(code: currencyCode).precision(.fractionLength(0))
-        let year = (weekly * 52).formatted(format)
-        let month = (weekly * 52 / 12).formatted(format)
-        return VStack(alignment: .leading, spacing: Space.xs) {
-            SectionLabel("What it costs you now")
-            Text("\(year) a year")
-                .font(Typeface.title)
-                .foregroundStyle(Palette.sunInk)
-            Text("About \(month) a month.")
-                .font(Typeface.row)
-                .foregroundStyle(Palette.inkSoft)
+    /// Two facts side by side: what it costs now, and what this costs. No pressure, no sum
+    /// done for them.
+    private func costCard(weekly: Double, price: String) -> some View {
+        let format = FloatingPointFormatStyle<Double>.Currency(code: spendCurrency).precision(.fractionLength(0))
+        return HStack(alignment: .top, spacing: Space.m) {
+            cost("What it costs you now", String(localized: "\(weekly.formatted(format)) a week"), Palette.sunInk)
+            cost("What NicFree costs", String(localized: "\(price) once"), Palette.ink)
+        }
+        .padding(Space.m)
+        .background(Palette.sunQuiet, in: RoundedRectangle(cornerRadius: Radius.card))
+    }
+
+    private func cost(_ title: LocalizedStringKey, _ value: String, _ ink: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.footnote).foregroundStyle(Palette.inkSoft)
+            Text(value).font(Typeface.voice).foregroundStyle(ink)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Space.m + 4)
-        .background(Palette.sunQuiet, in: RoundedRectangle(cornerRadius: Radius.card))
         .accessibilityElement(children: .combine)
     }
 
@@ -190,7 +201,7 @@ struct PaywallView: View {
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(.body, design: .rounded, weight: .heavy))
+                    .font(Typeface.rowTitle)
                     .foregroundStyle(Palette.ink)
                 if let detail {
                     Text(detail)

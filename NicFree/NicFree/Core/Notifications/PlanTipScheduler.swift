@@ -27,9 +27,17 @@ enum PlanTipScheduler {
         let stale = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
         center.removePendingNotificationRequests(withIdentifiers: stale)
 
-        guard let minuteOfDay, let planStartedAt,
-              await MilestoneScheduler.authorizationStatus() == .authorized else { return }
+        guard let minuteOfDay, await MilestoneScheduler.authorizationStatus() == .authorized else { return }
 
+        // Days 15 to 90 are part of the unlock, so their notes only go to someone who has it.
+        if unlocked {
+            let start = LaterPlan.start(planStartedAt: planStartedAt, quitDay: quitDay)
+            for tip in LaterPlan.tips(start: start, minuteOfDay: minuteOfDay) {
+                await add(String(localized: "Day \(tip.step.day): \(LaterContent.title(tip.step.kind))"), id: tip.step.id, on: tip.fireDate)
+            }
+        }
+
+        guard let planStartedAt else { return }
         let tips = QuitPlan.tips(
             profile: profile,
             planStartedAt: planStartedAt,
@@ -40,17 +48,23 @@ enum PlanTipScheduler {
 
         for (index, tip) in tips.enumerated() {
             let title = PlanContent.title(tip.step.mission, form: profile.form)
-            let content = UNMutableNotificationContent()
-            content.title = tip.day.map { String(localized: "Day \($0): \(title)") }
-                ?? String(localized: "Getting ready: \(title)")
-
-            let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: tip.fireDate)
-            let request = UNNotificationRequest(
-                identifier: "\(prefix)\(index)",
-                content: content,
-                trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
+            await add(
+                tip.day.map { String(localized: "Day \($0): \(title)") } ?? String(localized: "Getting ready: \(title)"),
+                id: "\(index)",
+                on: tip.fireDate
             )
-            try? await center.add(request)
         }
+    }
+
+    private static func add(_ title: String, id: String, on date: Date) async {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        let request = UNNotificationRequest(
+            identifier: prefix + id,
+            content: content,
+            trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
+        )
+        try? await UNUserNotificationCenter.current().add(request)
     }
 }

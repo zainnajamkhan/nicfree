@@ -31,83 +31,30 @@ struct MissionView: View {
     @State private var amount: Double?
     /// A timer run to the end, a commitment held, a message sent.
     @State private var acted = false
-    @State private var showingWhy = false
 
     private var mission: QuitPlan.Mission { step.mission }
     private var trimmed: String { choice.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        Screen {
-            // Top-aligned, so the mission starts under the bar rather than floating mid-screen.
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.l) {
-                    hero
-                    tool
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, Space.m)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                PrimaryButton(habit.isDone(step) ? "Done" : "I did it", action: finish)
-                    .disabled(!ready)
-                    .opacity(ready ? 1 : 0.4)
-                    .padding(.vertical, Space.s)
-                    .background(Palette.ground)
-            }
+        MissionScreen(isDone: habit.isDone(step), ready: ready, finish: finish) {
+            let style = MissionStyle(mission)
+            MissionHeader(
+                symbol: style.symbol,
+                ink: style.ink,
+                fill: style.fill,
+                overline: "Day \(step.day) of \(QuitPlan.length)",
+                moment: ifThenMoment,
+                title: PlanContent.title(mission, form: habit.form),
+                text: PlanContent.body(mission, form: habit.form),
+                why: PlanContent.why(mission)
+            )
+            tool
         }
-        .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: load)
     }
 
-    // MARK: - Top
-
-    private var hero: some View {
-        VStack(alignment: .leading, spacing: Space.m) {
-            HStack(spacing: Space.m) {
-                MissionBadge(mission: mission, size: 64)
-                VStack(alignment: .leading, spacing: 2) {
-                    SectionLabel("Day \(step.day) of \(QuitPlan.length)")
-                    if case .ifThen(let trigger) = mission {
-                        Text(trigger.title)
-                            .font(Typeface.voice)
-                            .foregroundStyle(MissionStyle(mission).ink)
-                    }
-                }
-            }
-            Text(PlanContent.title(mission, form: habit.form))
-                .font(Typeface.title)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(PlanContent.body(mission, form: habit.form))
-                .font(Typeface.voiceSmall)
-                .foregroundStyle(Palette.inkSoft)
-                .fixedSize(horizontal: false, vertical: true)
-
-            if let why = PlanContent.why(mission) {
-                Button {
-                    withAnimation(.smooth(duration: 0.25)) { showingWhy.toggle() }
-                } label: {
-                    VStack(alignment: .leading, spacing: Space.xs) {
-                        Label("Why it works", systemImage: "lightbulb.fill")
-                            .font(Typeface.label)
-                            .foregroundStyle(Palette.sunInk)
-                        if showingWhy {
-                            Text(why)
-                                .font(.footnote)
-                                .foregroundStyle(Palette.inkSoft)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    .padding(.horizontal, Space.m * 0.75)
-                    .padding(.vertical, Space.s)
-                    .background(Palette.sunQuiet, in: RoundedRectangle(cornerRadius: Radius.button))
-                }
-                .buttonStyle(.plain)
-            }
-        }
+    private var ifThenMoment: String? {
+        if case .ifThen(let trigger) = mission { String(localized: trigger.title) } else { nil }
     }
 
     // MARK: - The thing to do
@@ -162,7 +109,7 @@ struct MissionView: View {
                 .padding(Space.m)
                 .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.card))
         case .week, .fortnight:
-            PlanFacts(habit: habit, step: step, usedDays: usedDays, cravings: cravings)
+            PlanFacts(habit: habit, usedDays: usedDays, cravings: cravings)
         }
     }
 
@@ -187,8 +134,6 @@ struct MissionView: View {
             choice = copingPlans.first { $0.triggerRaw == trigger.rawValue }?.action ?? ""
         case .morning:
             choice = copingPlans.first { $0.triggerRaw == CravingTrigger.routine.rawValue }?.action ?? ""
-        case .sayNo:
-            choice = saved ?? ""
         case .money:
             choice = saved ?? ""
             amount = habit.planChoices[Self.moneyAmountKey].flatMap(Double.init)
@@ -226,9 +171,7 @@ struct MissionView: View {
         onFinish()
     }
 
-    /// A moment already planned is replaced, not duplicated.
     private func savePlan(trigger: String, action: String) {
-        for old in copingPlans where old.triggerRaw == trigger { context.delete(old) }
-        context.insert(CopingPlan(trigger: trigger, action: action))
+        context.savePlan(moment: trigger, action: action, replacing: copingPlans)
     }
 }

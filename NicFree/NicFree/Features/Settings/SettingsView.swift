@@ -7,163 +7,78 @@ import SwiftUI
 import SwiftData
 import UserNotifications
 
-/// Everything entered during onboarding can be changed here, because onboarding asks for
-/// rough numbers under a minute and people come back to correct them.
+/// A plain iOS settings list: every row says what it's set to now, and anything with more than
+/// one choice opens its own page. The plan isn't here; it has its own tab.
 ///
 /// Edits write straight to the habit. There is no Save button to forget.
 struct SettingsView: View {
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @Environment(PurchaseStore.self) private var store
+    @Query(sort: \CravingEvent.occurredAt) private var cravings: [CravingEvent]
+    @Query(sort: \DayRecord.day) private var usedDays: [DayRecord]
+    @Query(sort: \EveningNote.day) private var evenings: [EveningNote]
 
     @Bindable var habit: Habit
 
-    @State private var reasons: [String] = ["", "", ""]
     @State private var weeklySpend: Double?
     @State private var notifications: UNAuthorizationStatus = .notDetermined
-    @State private var reminderNote: String?
-    @State private var showingPlan = false
+    @State private var showingPaywall = false
     /// "" follows the iPhone.
     @State private var language = AppLanguage.chosen ?? ""
     #if DEBUG
     @AppStorage("debugPetStyle") private var petStyle = ""
     @AppStorage(DebugLaunch.key) private var startFresh = true
-    #endif
-    #if DEBUG
     @State private var previewCelebration: CelebrationMoment?
     #endif
 
     var body: some View {
-        NavigationStack {
-            List {
-                reasonsSection
-                useSection
-                if habit.planStartedAt != nil { planSection }
-                notificationsSection
-                languageSection
-                aboutSection
-                #if DEBUG
-                debugSection
-                #endif
-            }
-            .scrollContentBackground(.hidden)
-            .background(Palette.ground)
-            .font(Typeface.row)
+        List {
+            quitSection
+            remindersSection
+            appSection
+            purchaseSection
             #if DEBUG
-            .fullScreenCover(item: $previewCelebration) { CelebrationView(moment: $0) }
+            debugSection
             #endif
-            .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                        .font(Typeface.row)
-                }
-            }
         }
+        .scrollContentBackground(.hidden)
+        .background(Palette.ground)
+        .scrollDismissesKeyboard(.interactively)
+        #if DEBUG
+        .fullScreenCover(item: $previewCelebration) { CelebrationView(moment: $0) }
+        #endif
+        .navigationTitle("Settings")
+        .toolbarTitleDisplayMode(.large)
         .tint(Palette.accent)
-        // On the stack, not on the plan's Section: a sheet hung off a List row is torn down
-        // with the row, which dismissed Settings along with it.
-        .sheet(isPresented: $showingPlan) { PlanView(habit: habit) }
-        .onAppear(perform: load)
-        .onDisappear(perform: saveReasons)
+        .sheet(isPresented: $showingPaywall) { PaywallView() }
+        .onAppear {
+            let spend = habit.costPerUnit * habit.baselineUnitsPerWeek
+            // Not rounded: the field only displays whole amounts, and writing a rounded figure
+            // back would change the money saved just by opening Settings.
+            weeklySpend = spend > 0 ? spend : nil
+        }
         // A changed answer refills only the plan days still ahead; nothing reached or done moves.
         .onChange(of: habit.planAnswersKey) { habit.replan() }
-        .task(id: scenePhase) {
-            notifications = await MilestoneScheduler.authorizationStatus()
-        }
+        .task(id: scenePhase) { await refreshNotifications() }
     }
 
-    // MARK: - Sections
+    private func refreshNotifications() async {
+        notifications = await MilestoneScheduler.authorizationStatus()
+    }
 
-    private var reasonsSection: some View {
+    // MARK: - My quit
+
+    private var quitSection: some View {
         Section {
-            ForEach(reasons.indices, id: \.self) { index in
-                TextField("A reason, in your words", text: $reasons[index], axis: .vertical)
-                    .font(Typeface.voiceSmall)
+            NavigationLink { UsePage(habit: habit) } label: {
+                row("What I used", "circle.hexagongrid.fill", value: UsePage.summary(of: habit))
             }
-        } header: {
-            SectionLabel("Your reasons")
-        } footer: {
-            Text("You’ll see one of these each time a craving hits.")
-        }
-    }
-
-    private var planSection: some View {
-        Section {
-            Button("Open my plan") { showingPlan = true }
-
-            Toggle("Morning tip", isOn: planTipOn)
-            if habit.planTipMinute != nil {
-                DatePicker("Time", selection: planTipTime, displayedComponents: .hourAndMinute)
+            DatePicker(selection: $habit.quitStartedAt, in: ...max(Date(), habit.quitStartedAt), displayedComponents: .date) {
+                Label("Quit day", systemImage: "calendar")
             }
-
-            VStack(alignment: .leading, spacing: Space.s) {
-                Text("When I want one").foregroundStyle(Palette.inkSoft)
-                FlowLayout {
-                    ForEach(CravingTrigger.allCases, id: \.self) { trigger in
-                        Chip(String(localized: trigger.title), isOn: habit.expectedTriggers.contains(trigger.rawValue)) {
-                            if let index = habit.expectedTriggers.firstIndex(of: trigger.rawValue) {
-                                habit.expectedTriggers.remove(at: index)
-                            } else if habit.expectedTriggers.count < 3 {
-                                habit.expectedTriggers.append(trigger.rawValue)
-                            }
-                        }
-                    }
-                }
-            }
-            .padding(.vertical, Space.xs)
-        } header: {
-            SectionLabel("Your plan")
-        } footer: {
-            Text("Pick up to three moments. Your plan builds its steps around them, strongest first. The morning tip is one note a day, and it’s off unless you turn it on.")
-        }
-    }
-
-    private var planTipOn: Binding<Bool> {
-        Binding(
-            get: { habit.planTipMinute != nil },
-            set: { on in
-                reminderNote = nil
-                guard on else {
-                    habit.planTipMinute = nil
-                    return
-                }
-                Task {
-                    if await MilestoneScheduler.authorizationStatus() == .notDetermined {
-                        _ = await MilestoneScheduler.requestAuthorization()
-                    }
-                    notifications = await MilestoneScheduler.authorizationStatus()
-                    guard notifications == .authorized || notifications == .provisional else {
-                        reminderNote = String(localized: "Notifications are off. Turn them on in iPhone Settings first.")
-                        return
-                    }
-                    habit.planTipMinute = PlanTipScheduler.defaultMinute
-                }
-            }
-        )
-    }
-
-    private var planTipTime: Binding<Date> {
-        Binding(
-            get: {
-                let minute = habit.planTipMinute ?? PlanTipScheduler.defaultMinute
-                return Calendar.current.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: Date()) ?? Date()
-            },
-            set: { date in
-                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
-                habit.planTipMinute = (parts.hour ?? 9) * 60 + (parts.minute ?? 0)
-            }
-        )
-    }
-
-    private var useSection: some View {
-        Section {
-            DatePicker("Quit date", selection: $habit.quitStartedAt, in: ...Date(), displayedComponents: .date)
-
             HStack {
-                Text("Money spent each week")
+                Label("Weekly spend", systemImage: "banknote")
                 Spacer()
                 TextField(
                     "Optional",
@@ -173,92 +88,216 @@ struct SettingsView: View {
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .monospacedDigit()
-                .frame(maxWidth: 160)
+                .foregroundStyle(Palette.inkSoft)
+                .frame(maxWidth: 120)
                 .onChange(of: weeklySpend) { _, value in
                     guard habit.baselineUnitsPerWeek > 0 else { return }
                     habit.costPerUnit = (value ?? 0) / habit.baselineUnitsPerWeek
                 }
             }
+            NavigationLink { ReasonsPage(habit: habit) } label: {
+                row("My reasons", "heart", value: habit.reasons.count.formatted())
+            }
+            NavigationLink { MomentsPage(habit: habit) } label: {
+                row("Tough moments", "bolt", value: habit.expectedTriggers.count.formatted())
+            }
         } header: {
-            SectionLabel("What you used")
+            Text("My quit")
         } footer: {
-            Text("Changing your quit date recounts every day since then. Spending only changes the money saved.")
+            Text("Changing your quit day recounts every day since then.")
         }
+        .listRowBackground(Palette.surface)
     }
 
-    private var notificationsSection: some View {
+    // MARK: - Reminders
+
+    private var remindersSection: some View {
         Section {
-            HStack {
-                Text("Milestone notes")
-                Spacer()
-                Text(notificationLabel).foregroundStyle(Palette.inkSoft)
-            }
-
-            switch notifications {
-            case .notDetermined:
-                Button("Turn on") {
-                    Task {
-                        _ = await MilestoneScheduler.requestAuthorization()
-                        notifications = await MilestoneScheduler.authorizationStatus()
-                    }
+            if habit.planStartedAt != nil || store.isUnlocked {
+                Toggle(isOn: switching(\.planTipMinute, default: PlanTipScheduler.defaultMinute)) {
+                    Label("Morning mission", systemImage: "sun.max")
                 }
-            default:
-                Button("Change in iPhone Settings") {
-                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
-                        openURL(url)
-                    }
+                if habit.planTipMinute != nil {
+                    DatePicker("Time", selection: time(\.planTipMinute, default: PlanTipScheduler.defaultMinute), displayedComponents: .hourAndMinute)
                 }
             }
 
-            Toggle("Evening check-in", isOn: reminderOn)
+            if store.isUnlocked {
+                Label {
+                    HeadsUpToggle(habit: habit, moment: CravingInsights(cravings).toughMoment)
+                } icon: {
+                    Image(systemName: "bell")
+                }
+            } else {
+                Button { showingPaywall = true } label: {
+                    HStack {
+                        Label("Before a tough moment", systemImage: "bell")
+                        Spacer()
+                        Image(systemName: "lock.fill").font(.footnote).foregroundStyle(Palette.inkFaint)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Part of the unlock")
+            }
+
+            Toggle(isOn: switching(\.eveningReminderMinute, default: ReminderScheduler.defaultMinute)) {
+                Label("Evening note", systemImage: "moon")
+            }
             if habit.eveningReminderMinute != nil {
-                DatePicker("Time", selection: reminderTime, displayedComponents: .hourAndMinute)
+                DatePicker("Time", selection: time(\.eveningReminderMinute, default: ReminderScheduler.defaultMinute), displayedComponents: .hourAndMinute)
             }
-            if let reminderNote {
-                Text(reminderNote).font(.footnote).foregroundStyle(Palette.inkSoft)
+
+            Toggle(isOn: milestonesOn) {
+                Label("Milestones", systemImage: "leaf")
+            }
+
+            if notifications == .denied {
+                Button("Turn on in iPhone Settings") {
+                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                }
             }
         } header: {
-            SectionLabel("Notifications")
+            Text("Reminders")
         } footer: {
-            Text("Little notes at 1 day, 3 days, a week, a month and beyond. The evening check-in is off unless you turn it on. You never need to do anything on a free day.")
+            if notifications == .denied {
+                Text("Notifications are off for NicFree, so none of these can reach you.")
+            } else {
+                Text("You’ll never get a note about a day you didn’t open the app.")
+            }
+        }
+        .listRowBackground(Palette.surface)
+        .onChange(of: habit.eveningReminderMinute) { _, minute in
+            Task { await ReminderScheduler.update(minuteOfDay: minute) }
         }
     }
 
-    private var languageSection: some View {
+    /// A reminder that's a time when it's on and nil when it's off. Permission is asked for only
+    /// when one is switched on, and a refusal leaves it off.
+    private func switching(_ path: ReferenceWritableKeyPath<Habit, Int?>, default minute: Int) -> Binding<Bool> {
+        Binding(get: { habit[keyPath: path] != nil }, set: { on in
+            guard on else { habit[keyPath: path] = nil; return }
+            Task {
+                if await MilestoneScheduler.ensureAuthorized() { habit[keyPath: path] = minute }
+                await refreshNotifications()
+            }
+        })
+    }
+
+    private func time(_ path: ReferenceWritableKeyPath<Habit, Int?>, default minute: Int) -> Binding<Date> {
+        Binding(
+            get: {
+                let minute = habit[keyPath: path] ?? minute
+                return Calendar.current.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: Date()) ?? Date()
+            },
+            set: { date in
+                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+                habit[keyPath: path] = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+            }
+        )
+    }
+
+    private var milestonesOn: Binding<Bool> {
+        Binding(
+            get: { !habit.milestoneNotesOff && (notifications == .authorized || notifications == .provisional) },
+            set: { on in
+                guard on else { habit.milestoneNotesOff = true; return }
+                Task {
+                    if await MilestoneScheduler.ensureAuthorized() { habit.milestoneNotesOff = false }
+                    await refreshNotifications()
+                }
+            }
+        )
+    }
+
+    // MARK: - App
+
+    private var appSection: some View {
         Section {
-            Picker("Language", selection: $language) {
+            Picker(selection: $language) {
                 Text("Same as iPhone").tag("")
                 ForEach(AppLanguage.codes, id: \.self) { code in
                     Text(verbatim: AppLanguage.name(of: code)).tag(code)
                 }
+            } label: {
+                Label("Language", systemImage: "globe")
             }
             .onChange(of: language) { _, code in
                 AppLanguage.chosen = code.isEmpty ? nil : code
             }
+            NavigationLink { ShortcutsPage() } label: {
+                Label("Widgets and shortcuts", systemImage: "square.grid.2x2")
+            }
         } header: {
-            SectionLabel("Language")
+            Text("App")
         } footer: {
             if AppLanguage.nextLaunch != AppLanguage.showing {
                 Text("Close and reopen NicFree to switch.")
-            } else {
-                Text("You can use NicFree in a different language from your iPhone.")
             }
         }
+        .listRowBackground(Palette.surface)
     }
 
-    private var aboutSection: some View {
+    // MARK: - Purchase and data
+
+    private var purchaseSection: some View {
         Section {
-            HStack {
-                Text("Version")
-                Spacer()
-                Text(version).foregroundStyle(Palette.inkSoft).monospacedDigit()
+            if store.isUnlocked {
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("NicFree is unlocked")
+                        Text("One purchase, yours for good").font(.subheadline).foregroundStyle(Palette.inkSoft)
+                    }
+                } icon: {
+                    Image(systemName: "checkmark.seal.fill")
+                }
+            } else {
+                Button { showingPaywall = true } label: {
+                    Label("Unlock NicFree", systemImage: "lock.open").contentShape(Rectangle())
+                }
+                Button { Task { await store.restore() } } label: {
+                    Label("Restore purchase", systemImage: "arrow.clockwise").contentShape(Rectangle())
+                }
+                .disabled(store.isWorking)
+                if let message = store.message {
+                    Text(message).font(.subheadline).foregroundStyle(Palette.inkSoft)
+                }
             }
-            Link("Help and support", destination: Self.supportURL)
-            Link("Privacy policy", destination: Self.privacyURL)
+            ShareLink(item: export, preview: SharePreview("NicFree history")) {
+                Label("Export my history", systemImage: "square.and.arrow.up")
+            }
+            Link(destination: Self.privacyURL) { Label("Privacy policy", systemImage: "hand.raised") }
+            Link(destination: Self.supportURL) { Label("Help and support", systemImage: "questionmark.circle") }
         } header: {
-            SectionLabel("About")
+            Text("Purchase and data")
         } footer: {
-            Text("Everything stays on this iPhone. No account, no tracking, nothing collected.")
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text("Everything stays on this iPhone. No account, no tracking, nothing collected.")
+                Text("Version \(version)")
+            }
+        }
+        .listRowBackground(Palette.surface)
+    }
+
+    private var export: HistoryFile {
+        let days = usedDays.map { HistoryExport.Row(date: $0.day, kind: .usedDay, hasTime: false, detail: $0.intensityRaw ?? "") }
+        let events = cravings.map {
+            HistoryExport.Row(
+                date: $0.occurredAt, kind: .craving, detail: $0.resisted ? "ridden out" : "used",
+                trigger: $0.triggerRaw ?? "", seconds: $0.heldOutSeconds
+            )
+        }
+        let notes = evenings.map {
+            HistoryExport.Row(date: $0.day, kind: .evening, hasTime: false, detail: ([$0.feelRaw].compactMap { $0 } + $0.helped).joined(separator: " "))
+        }
+        return HistoryFile(text: HistoryExport.csv(quitDay: habit.quitStartedAt, rows: days + events + notes))
+    }
+
+    private func row(_ title: LocalizedStringKey, _ symbol: String, value: String) -> some View {
+        LabeledContent {
+            Text(value)
+        } label: {
+            Label(title, systemImage: symbol)
         }
     }
 
@@ -328,70 +367,7 @@ struct SettingsView: View {
     private static let supportURL = URL(string: "https://zainnajamkhan.github.io/nicfree-site/")!
     private static let privacyURL = URL(string: "https://zainnajamkhan.github.io/nicfree-site/privacy.html")!
 
-    private var reminderOn: Binding<Bool> {
-        Binding(
-            get: { habit.eveningReminderMinute != nil },
-            set: { on in
-                reminderNote = nil
-                guard on else {
-                    habit.eveningReminderMinute = nil
-                    Task { await ReminderScheduler.update(minuteOfDay: nil) }
-                    return
-                }
-                Task {
-                    if await MilestoneScheduler.authorizationStatus() == .notDetermined {
-                        _ = await MilestoneScheduler.requestAuthorization()
-                    }
-                    notifications = await MilestoneScheduler.authorizationStatus()
-                    guard notifications == .authorized || notifications == .provisional else {
-                        reminderNote = String(localized: "Notifications are off. Turn them on in iPhone Settings first.")
-                        return
-                    }
-                    habit.eveningReminderMinute = ReminderScheduler.defaultMinute
-                    await ReminderScheduler.update(minuteOfDay: ReminderScheduler.defaultMinute)
-                }
-            }
-        )
-    }
-
-    private var reminderTime: Binding<Date> {
-        Binding(
-            get: {
-                let minute = habit.eveningReminderMinute ?? ReminderScheduler.defaultMinute
-                return Calendar.current.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: Date()) ?? Date()
-            },
-            set: { date in
-                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
-                let minute = (parts.hour ?? 20) * 60 + (parts.minute ?? 0)
-                habit.eveningReminderMinute = minute
-                Task { await ReminderScheduler.update(minuteOfDay: minute) }
-            }
-        )
-    }
-
-    private var notificationLabel: String {
-        switch notifications {
-        case .authorized, .provisional, .ephemeral: String(localized: "On")
-        case .denied: String(localized: "Off")
-        default: String(localized: "Not set")
-        }
-    }
-
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
-    }
-
-    private func load() {
-        reasons = Array((habit.reasons + ["", "", ""]).prefix(3))
-        let spend = habit.costPerUnit * habit.baselineUnitsPerWeek
-        // Not rounded: the field only displays whole amounts, and writing a rounded figure back
-        // would change the money saved just by opening Settings.
-        weeklySpend = spend > 0 ? spend : nil
-    }
-
-    private func saveReasons() {
-        habit.reasons = reasons
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
     }
 }

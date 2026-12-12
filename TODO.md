@@ -15,6 +15,20 @@ DRAFT 2026-12-11: Zain to confirm, edit or discard each. Replaces 1.1.2, which t
 - [ ] Description and promo text checked against the chosen name and subtitle
 - [ ] Zain uploads and submits; tag `v1.2.1-build8`
 
+Redesign, added 2026-12-12 (Zain: "everything needs to go out in the next release"). On `feature/redesign`. Design: https://claude.ai/artifact/EBReRg6CxBtKFJGxp7HeSt
+- [ ] Three tabs (Today, Plan, Progress) with the craving button on all of them
+- [ ] Today: the free day card fixed, milestone card and progress agree, "Your day", the after-a-slip state
+- [ ] Settings as a plain iOS list, with export, widgets guide and a milestone notes switch
+- [ ] Plan tab, and the plan extended to day 90
+- [ ] Progress tab (Path, History and Insights merged), with the savings goal
+- [ ] Craving tools (breathe, pipe puzzle, squeeze, my plan) and a Live Activity
+- [ ] Heads-up before a tough moment, and the optional evening note
+- [ ] Paywall updated for what the unlock now holds
+- [ ] New strings in all six languages; `ToneTests` pass
+- [ ] Unit and UI tests pass; largest text, dark, Arabic and iPad checked
+- [ ] Zain on device: update over 1.2 keeps all history, notifications, Live Activity, widget
+- [ ] Store screenshots, What's New and the preview video redone for the new design
+
 ## Release 1.1.2 blockers
 Can't ship anymore: 1.2 is live and the store only accepts a higher version. Items moved to 1.2.1 above. Only Zain discards these.
 Metadata-only release on `release/1.1.2`, cut from tag `v1.1.1-build5` so none of the 1.2 work ships. DRAFT 2026-12-10: Zain to confirm, edit or discard each.
@@ -43,6 +57,7 @@ DRAFT from recent commits: Zain to confirm, edit or discard each. Not release-re
 - [ ] Zain on device: onboarding (shortcuts, VoiceOver and widget checked 2026-11-25).
 
 ## Later
+- [ ] Cut-down mode (Zain, 2026-12-12: not yet). It changes how days are counted, so it needs its own plan.
 - [ ] Growth (`feature/growth`, 2026-11-29). Zain to decide whether any of these become 1.2 blockers:
   - [x] Fill in `AppLinks.appStore`: `https://apps.apple.com/app/id6826886983` (2026-12-11, ships in 1.2.1)
   - [ ] Paste the keyword drafts from `docs/aso.md` into App Store Connect (en-US and es-MX) with 1.2, then move them into `docs/LISTING.md`.

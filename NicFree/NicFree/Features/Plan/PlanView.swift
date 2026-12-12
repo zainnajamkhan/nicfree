@@ -57,6 +57,12 @@ extension Habit {
         return QuitPlan.firstDay(planStartedAt: planStartedAt, quitDay: quitStartedAt)
     }
 
+    /// Today as a day of the whole 90-day plan, from the quit day for someone without the
+    /// first 14 days. Nil before day 1.
+    var planDay: Int? { LaterPlan.day(planStartedAt: planStartedAt, quitDay: quitStartedAt) }
+
+    var planStart: Date { LaterPlan.start(planStartedAt: planStartedAt, quitDay: quitStartedAt) }
+
     var daysSincePlanStarted: Int {
         guard let planStartedAt else { return 0 }
         let calendar = Calendar.current
@@ -117,109 +123,43 @@ struct MissionBadge: View {
 
     var body: some View {
         let style = MissionStyle(mission)
-        Image(systemName: style.symbol)
-            .font(.system(size: size * 0.42, weight: .bold))
-            .foregroundStyle(style.ink)
-            .frame(width: size, height: size)
-            .background(style.fill, in: RoundedRectangle(cornerRadius: size * 0.3))
-            .accessibilityHidden(true)
+        SymbolTile(symbol: style.symbol, ink: style.ink, fill: style.fill, size: size)
     }
 }
 
-// MARK: - Home card
+// MARK: - One mission on its own
 
-/// Today's mission, on Home. Nothing here ever says a mission was missed.
-struct PlanCard: View {
-    @Environment(PurchaseStore.self) private var store
-    let habit: Habit
-    /// The step, and whether it's open to them.
-    let open: (QuitPlan.Step, Bool) -> Void
+/// A mission from either half of the plan.
+enum MissionRoute: Identifiable {
+    case first(QuitPlan.Step)
+    case later(LaterPlan.Step)
 
-    var body: some View {
-        if let phase = habit.planPhase, phase != .finished,
-           let step = QuitPlan.currentStep(profile: habit.planProfile, phase: phase, daysSincePlanStarted: habit.daysSincePlanStarted) {
-            let isOpen = QuitPlan.isOpen(step, unlocked: store.isUnlocked, phase: phase, firstDay: habit.planFirstDay)
-            Button { open(step, isOpen) } label: { content(phase: phase, step: step, isOpen: isOpen) }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("planCard")
+    var id: String {
+        switch self {
+        case .first(let step): step.id
+        case .later(let step): step.id
         }
-    }
-
-    private func content(phase: QuitPlan.Phase, step: QuitPlan.Step, isOpen: Bool) -> some View {
-        HStack(spacing: Space.m) {
-            MissionBadge(mission: step.mission, size: 52)
-            VStack(alignment: .leading, spacing: Space.xs) {
-                switch phase {
-                case .preparing: SectionLabel("Getting ready")
-                case .day(let day): SectionLabel("Day \(day) of \(QuitPlan.length)")
-                case .finished: EmptyView()
-                }
-                Text(PlanContent.title(step.mission, form: habit.form))
-                    .font(.system(.body, design: .rounded, weight: .heavy))
-                    .foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                if habit.isDone(step) {
-                    Label("Done", systemImage: "checkmark")
-                        .font(Typeface.row)
-                        .foregroundStyle(Palette.accent)
-                } else if !isOpen {
-                    Label("Part of the unlock", systemImage: "lock.fill")
-                        .font(Typeface.row)
-                        .foregroundStyle(Palette.sunInk)
-                } else {
-                    Text("Takes about two minutes")
-                        .font(Typeface.row)
-                        .foregroundStyle(Palette.inkSoft)
-                }
-            }
-            Spacer(minLength: 0)
-            Image(systemName: "chevron.forward")
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(Palette.inkFaint)
-                .flipsForRightToLeftLayoutDirection(true)
-        }
-        .padding(Space.m)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.card))
-        .accessibilityElement(children: .combine)
     }
 }
 
-// MARK: - From Home: today's mission on its own
-
-/// Opens straight on the mission. Closing or finishing it goes back to Home; the whole
-/// path is one tap away for anyone who wants it.
+/// Opens straight on the mission. Closing or finishing it goes back to where it was opened.
 struct MissionSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var habit: Habit
-    let stepID: String
-
-    @State private var path: [String] = []
+    let route: MissionRoute
 
     var body: some View {
-        NavigationStack(path: $path) {
+        NavigationStack {
             Group {
-                if let step = habit.planSteps.first(where: { $0.id == stepID }) {
-                    MissionView(habit: habit, step: step) { dismiss() }
+                switch route {
+                case .first(let step): MissionView(habit: habit, step: step) { dismiss() }
+                case .later(let step): LaterMissionView(habit: habit, step: step) { dismiss() }
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("All 14 days") { path.append(PlanPath.id) }
-                        .font(Typeface.row)
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    CloseButton { dismiss() }
-                }
-            }
-            .navigationDestination(for: String.self) { id in
-                if id == PlanPath.id {
-                    PlanPath(habit: habit) { path.append($0) }
-                        .toolbar {
-                            ToolbarItem(placement: .topBarTrailing) { CloseButton { dismiss() } }
-                        }
-                } else if let step = habit.planSteps.first(where: { $0.id == id }) {
-                    MissionView(habit: habit, step: step) { path.removeLast() }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: { Image(systemName: "xmark") }
+                        .accessibilityLabel("Close")
                 }
             }
         }
@@ -227,42 +167,290 @@ struct MissionSheet: View {
     }
 }
 
-// MARK: - From Settings: the whole plan
+// MARK: - The Plan tab
 
+/// Today's mission, everything coming up to day 90, and the plans they've made. Nothing here
+/// ever says a mission was missed.
 struct PlanView: View {
-    @Environment(\.dismiss) private var dismiss
-    @Bindable var habit: Habit
+    @Environment(PurchaseStore.self) private var store
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Query private var habits: [Habit]
+    @Query(sort: \CopingPlan.createdAt) private var plans: [CopingPlan]
 
-    @State private var path: [String] = []
+    @State private var showingSettings = false
+    @State private var showingPaywall = false
+    @State private var route: MissionRoute?
+    @State private var draft: PlanDraft?
+
+    private var habit: Habit? { habits.first }
 
     var body: some View {
-        NavigationStack(path: $path) {
-            PlanPath(habit: habit) { path.append($0) }
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { dismiss() }.font(Typeface.row)
+        TabScreen(title: "Plan", subtitle: subtitle, habit: habit, showingSettings: $showingSettings) {
+            if let habit {
+                if sizeClass == .regular {
+                    HStack(alignment: .top, spacing: Space.l) {
+                        VStack(spacing: Space.l) {
+                            mission(habit)
+                            myPlans
+                        }
+                        .frame(maxWidth: .infinity)
+                        VStack(spacing: Space.l) {
+                            firstDays(habit)
+                            after(habit)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                } else {
+                    VStack(spacing: Space.l) {
+                        mission(habit)
+                        firstDays(habit)
+                        after(habit)
+                        myPlans
                     }
                 }
-                .navigationDestination(for: String.self) { id in
-                    if let step = habit.planSteps.first(where: { $0.id == id }) {
-                        MissionView(habit: habit, step: step) { path.removeLast() }
-                    }
-                }
+            }
         }
-        .tint(Palette.accent)
+        .sheet(item: $route) { route in
+            if let habit { MissionSheet(habit: habit, route: route) }
+        }
+        .sheet(item: $draft) { CopingPlanSheet(draft: $0) }
+        .sheet(isPresented: $showingPaywall) { PaywallView() }
+    }
+
+    private var subtitle: String {
+        let moments = habit?.planProfile.knownTriggers.map { String(localized: $0.title) } ?? []
+        guard !moments.isEmpty else { return String(localized: "Your first 90 days") }
+        return String(localized: "Built around: \(moments.formatted(.list(type: .and, width: .narrow)))")
+    }
+
+    // MARK: Today's mission
+
+    @ViewBuilder
+    private func mission(_ habit: Habit) -> some View {
+        if let mission = TodaysMission(habit: habit, unlocked: store.isUnlocked) {
+            VStack(alignment: .leading, spacing: Space.m) {
+                Text(mission.detail)
+                    .font(Typeface.label)
+                    .foregroundStyle(Palette.accent)
+                Text(mission.title(form: habit.form))
+                    .font(Typeface.title)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !mission.isDone {
+                    Text(mission.summary(form: habit.form))
+                        .font(.body)
+                        .foregroundStyle(Palette.inkSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if !mission.isOpen {
+                    PrimaryButton("See what unlocks") { showingPaywall = true }
+                } else if mission.isDone {
+                    SecondaryButton("Open it again") { route = mission.route }
+                } else {
+                    PrimaryButton("Start") { route = mission.route }
+                }
+            }
+            .padding(Space.m + 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.accentQuiet, in: RoundedRectangle(cornerRadius: Radius.card))
+        } else if let day = habit.planDay, let next = LaterPlan.next(after: day), store.isUnlocked {
+            InfoRow(
+                title: LaterContent.title(next.kind),
+                detail: String(localized: "Your next mission, \(dayName(LaterPlan.date(of: next, start: habit.planStart)))")
+            ) {
+                IconBadge(symbol: LaterContent.symbol(next.kind))
+            } trailing: { EmptyView() }
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.card))
+        }
+    }
+
+    // MARK: The first 14 days
+
+    @ViewBuilder
+    private func firstDays(_ habit: Habit) -> some View {
+        if let phase = habit.planPhase {
+            let steps = habit.planSteps
+            let today: Int = switch phase {
+            case .preparing: 0
+            case .day(let day): day
+            case .finished: QuitPlan.length
+            }
+            let done = steps.filter(habit.isDone).count
+            CardSection("First 14 days") {
+                RowGroup {
+                    NavigationLink {
+                        PlanPath(habit: habit) { route = .first($0) }
+                    } label: {
+                        InfoRow(title: String(localized: "See every day"), detail: String(localized: "\(done) of \(QuitPlan.length) done")) {
+                            IconBadge(symbol: "checkmark", ink: Palette.onAccent, fill: Palette.accent)
+                        } trailing: { RowChevron() }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("planPath")
+
+                    ForEach(steps.filter { $0.day > max(today, 0) }) { step in
+                        upcoming(step, habit: habit, phase: phase)
+                    }
+                }
+            }
+        }
+    }
+
+    /// A day still ahead: its title and when it opens. Behind the unlock it opens the paywall.
+    @ViewBuilder
+    private func upcoming(_ step: QuitPlan.Step, habit: Habit, phase: QuitPlan.Phase) -> some View {
+        let date = Calendar.current.date(byAdding: .day, value: step.day - 1, to: habit.planStart) ?? habit.planStart
+        let isOpen = store.isUnlocked || step.day < habit.planFirstDay + QuitPlan.freeDays
+        let row = InfoRow(title: PlanContent.title(step.mission, form: habit.form), detail: dayName(date)) {
+            DayBadge(day: step.day)
+        } trailing: {
+            if !isOpen { Image(systemName: "lock.fill").font(.footnote).foregroundStyle(Palette.inkFaint) }
+        }
+        if isOpen {
+            row
+        } else {
+            Button { showingPaywall = true } label: { row }
+                .buttonStyle(.plain)
+                .accessibilityHint("Part of the unlock")
+        }
+    }
+
+    // MARK: Days 15 to 90
+
+    private func after(_ habit: Habit) -> some View {
+        CardSection("After that") {
+            RowGroup {
+                ForEach(LaterPlan.Stretch.allCases, id: \.self) { stretch in
+                    let row = InfoRow(title: LaterContent.title(stretch), detail: LaterContent.detail(stretch)) {
+                        IconBadge(
+                            symbol: stretch == .settle ? "leaf.fill" : "calendar",
+                            ink: stretch == .settle ? Palette.accent : Palette.sky,
+                            fill: stretch == .settle ? Palette.accentQuiet : Palette.skyQuiet
+                        )
+                    } trailing: {
+                        if store.isUnlocked {
+                            RowChevron()
+                        } else {
+                            Image(systemName: "lock.fill").font(.footnote).foregroundStyle(Palette.inkFaint)
+                        }
+                    }
+                    if store.isUnlocked {
+                        NavigationLink {
+                            LaterPath(habit: habit, stretch: stretch) { route = .later($0) }
+                        } label: { row }
+                        .buttonStyle(.plain)
+                    } else {
+                        Button { showingPaywall = true } label: { row }.buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: If-then plans
+
+    private var myPlans: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            CardSection("My if-then plans") {
+                RowGroup {
+                    ForEach(plans) { plan in
+                        Button { draft = PlanDraft(moment: plan.triggerRaw, existing: plan) } label: {
+                            InfoRow(title: plan.action, detail: PlanContent.momentName(plan.triggerRaw)) {
+                                IconBadge(symbol: plan.trigger?.symbolName ?? "sparkle", ink: Palette.sky, fill: Palette.skyQuiet)
+                            } trailing: { RowChevron() }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    Button { draft = PlanDraft() } label: {
+                        InfoRow(title: String(localized: "Add a plan")) {
+                            IconBadge(symbol: "plus")
+                        } trailing: { EmptyView() }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            Text("These show up on the craving screen.")
+                .font(.footnote)
+                .foregroundStyle(Palette.inkSoft)
+                .padding(.horizontal, Space.m)
+        }
     }
 }
 
-private struct CloseButton: View {
-    let action: () -> Void
+/// "Tomorrow", a weekday this week, or a date.
+private func dayName(_ date: Date) -> String {
+    let calendar = Calendar.current
+    if calendar.isDateInToday(date) { return String(localized: "Today") }
+    if calendar.isDateInTomorrow(date) { return String(localized: "Tomorrow") }
+    let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: Date()), to: date).day ?? 0
+    return (2..<7).contains(days)
+        ? date.formatted(.dateTime.weekday(.wide))
+        : date.formatted(.dateTime.day().month(.wide))
+}
+
+private struct DayBadge: View {
+    let day: Int
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 34
 
     var body: some View {
-        Button(action: action) {
-            Image(systemName: "xmark")
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(Palette.inkSoft)
+        Text(day.formatted())
+            .font(Typeface.label)
+            .monospacedDigit()
+            .foregroundStyle(Palette.inkSoft)
+            .frame(width: size, height: size)
+            .background(Palette.raised, in: Circle())
+            .accessibilityLabel("Day \(day)")
+    }
+}
+
+extension TodaysMission {
+    func summary(form: NicotineForm) -> String {
+        switch route {
+        case .first(let step): PlanContent.body(step.mission, form: form)
+        case .later(let step): LaterContent.body(step.kind, fromLog: false)
         }
-        .accessibilityLabel("Close")
+    }
+}
+
+// MARK: - Days 15 to 90, one stretch at a time
+
+/// The missions of one stretch. The ones reached open; the ones ahead say when.
+struct LaterPath: View {
+    let habit: Habit
+    let stretch: LaterPlan.Stretch
+    let open: (LaterPlan.Step) -> Void
+
+    var body: some View {
+        ScrollView {
+            RowGroup {
+                ForEach(stretch.steps) { step in
+                    let reached = step.day <= (habit.planDay ?? 0)
+                    let done = habit.planStepsDone.contains(step.id)
+                    Button { open(step) } label: {
+                        InfoRow(
+                            title: LaterContent.title(step.kind),
+                            detail: done ? String(localized: "Done") : dayName(LaterPlan.date(of: step, start: habit.planStart))
+                        ) {
+                            DayBadge(day: step.day)
+                        } trailing: {
+                            if done {
+                                Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.accent)
+                            } else if reached {
+                                RowChevron()
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(!reached)
+                }
+            }
+            .padding(Space.m)
+            .frame(maxWidth: ContentWidth.readable)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Palette.ground)
+        .navigationTitle(LaterContent.title(stretch))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -271,13 +459,9 @@ private struct CloseButton: View {
 /// The 14 days as a path of stones. Days behind the unlock keep their place but are
 /// blurred, with one way to unlock them.
 struct PlanPath: View {
-    static let id = "plan-path"
-
     @Environment(PurchaseStore.self) private var store
-    @Environment(\.modelContext) private var context
-    @Query(sort: \CopingPlan.createdAt) private var plans: [CopingPlan]
     @Bindable var habit: Habit
-    let open: (String) -> Void
+    let open: (QuitPlan.Step) -> Void
 
     @State private var showingPaywall = false
 
@@ -296,9 +480,8 @@ struct PlanPath: View {
                     }
                 }
                 if !store.isUnlocked { lockedDays }
-                if !plans.isEmpty { myPlans }
             }
-            .padding(.horizontal, Space.l)
+            .padding(.horizontal, Space.m)
             .padding(.vertical, Space.m)
             .frame(maxWidth: ContentWidth.readable)
             .frame(maxWidth: .infinity)
@@ -355,7 +538,7 @@ struct PlanPath: View {
         let isLast = step.day == QuitPlan.length || (!store.isUnlocked && step.day == habit.planFirstDay + QuitPlan.freeDays - 1)
 
         return Button {
-            if reachable { open(step.id) }
+            if reachable { open(step) }
         } label: {
             HStack(alignment: .top, spacing: Space.m) {
                 VStack(spacing: 0) {
@@ -385,7 +568,7 @@ struct PlanPath: View {
                         .font(Typeface.label)
                         .foregroundStyle(isToday ? Palette.accent : Palette.inkFaint)
                     Text(PlanContent.title(step.mission, form: habit.form))
-                        .font(.system(.body, design: .rounded, weight: .heavy))
+                        .font(Typeface.rowTitle)
                         .foregroundStyle(reachable ? Palette.ink : Palette.inkFaint)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -424,7 +607,7 @@ struct PlanPath: View {
                     .font(.title2.weight(.bold))
                     .foregroundStyle(Palette.sun)
                 Text("The rest of your 14 days are part of the unlock")
-                    .font(.system(.body, design: .rounded, weight: .heavy))
+                    .font(Typeface.rowTitle)
                     .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center)
                 Text("More missions, picked for you. One purchase, no subscription.")
@@ -444,7 +627,7 @@ struct PlanPath: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Day \(step.day)").font(Typeface.label).foregroundStyle(Palette.inkFaint)
                             Text(PlanContent.title(step.mission, form: habit.form))
-                                .font(.system(.body, design: .rounded, weight: .heavy))
+                                .font(Typeface.rowTitle)
                                 .foregroundStyle(Palette.ink)
                         }
                         Spacer(minLength: 0)
@@ -458,38 +641,10 @@ struct PlanPath: View {
             .allowsHitTesting(false)
         }
     }
+}
 
-    // MARK: My plans
-
-    private var myPlans: some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            SectionLabel("My plans")
-            ForEach(plans) { plan in
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(PlanContent.momentName(plan.triggerRaw))
-                            .font(Typeface.label)
-                            .foregroundStyle(Palette.inkFaint)
-                        Text(plan.action)
-                            .font(Typeface.row)
-                            .foregroundStyle(Palette.ink)
-                    }
-                    Spacer()
-                    Button {
-                        context.delete(plan)
-                    } label: {
-                        Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.inkFaint)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Remove")
-                }
-                .padding(Space.m)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.button))
-                .accessibilityElement(children: .combine)
-            }
-            Text("These show up on the craving screen.")
-                .font(.footnote)
-                .foregroundStyle(Palette.inkFaint)
-        }
-    }
+#Preview {
+    PlanView()
+        .environment(PurchaseStore())
+        .modelContainer(for: AppModels.all, inMemory: true)
 }

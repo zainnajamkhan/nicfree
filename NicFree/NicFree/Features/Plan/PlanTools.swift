@@ -369,7 +369,7 @@ struct TellSomeone: View {
                 Label("Send it", systemImage: "paperplane.fill")
                     .font(Typeface.row)
                     .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(RoundedRectangle(cornerRadius: Radius.button).strokeBorder(Palette.hairline, lineWidth: 2))
+                    .background(Capsule().fill(Palette.raised))
                     .foregroundStyle(Palette.accent)
             }
             .simultaneousGesture(TapGesture().onEnded { done = true })
@@ -437,11 +437,10 @@ struct MoneyGoal: View {
 
 // MARK: - Facts (days 7 and 14)
 
-/// Facts only, the same ones Home already shows. Nothing here reads as a score.
+/// Facts only, the same ones Today already shows. Nothing here reads as a score.
 struct PlanFacts: View {
     @Query(sort: \CopingPlan.createdAt) private var plans: [CopingPlan]
     @Bindable var habit: Habit
-    let step: QuitPlan.Step
     let usedDays: [DayRecord]
     let cravings: [CravingEvent]
 
@@ -515,8 +514,7 @@ struct PlanComposer: View {
             )
             SecondaryButton(saved ? "Saved" : "Save this plan") {
                 guard !trimmed.isEmpty else { return }
-                for old in plans where old.triggerRaw == moment { context.delete(old) }
-                context.insert(CopingPlan(trigger: moment, action: trimmed))
+                context.savePlan(moment: moment, action: trimmed, replacing: plans)
                 saved = true
             }
             .disabled(trimmed.isEmpty || saved)

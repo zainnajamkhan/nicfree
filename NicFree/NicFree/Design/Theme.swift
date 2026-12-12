@@ -17,15 +17,18 @@ import UIKit
 /// `clay` stays the colour of a used day, and it is never red: red is alarm, and alarm
 /// is shame.
 enum Palette {
-    static let ground = Color(light: 0xFFFFFF, dark: 0x111815)
-    static let surface = Color(light: 0xF3F6F4, dark: 0x1A2420)
+    static let ground = Color(light: 0xF3F6F4, dark: 0x111815)
+    /// Cards and list rows. Lighter than the ground in both themes, like a grouped iOS list.
+    static let surface = Color(light: 0xFFFFFF, dark: 0x1A2420)
+    /// A control sitting on a card.
+    static let raised = Color(light: 0xE9EEEA, dark: 0x24312B)
     static let sunk = Color(light: 0xE5E8EB, dark: 0x0C110F)
 
     static let ink = Color(light: 0x2B2F33, dark: 0xEEF2EC)
     static let inkSoft = Color(light: 0x5F6870, dark: 0xA5B0A8)
     static let inkFaint = Color(light: 0x66707A, dark: 0x8B968E)
 
-    static let hairline = Color(light: 0xE5E8EB, dark: 0x2A352F)
+    static let hairline = Color(light: 0xDFE5E1, dark: 0x2A352F)
 
     /// Milestones not reached yet. Lighter than the ground in both themes, so they read
     /// as waiting rather than as holes in the screen.
@@ -52,6 +55,8 @@ enum Palette {
     /// The craving screen ground, calmer than the rest of the app.
     static let calm = Color(light: 0xEAF6FD, dark: 0x0F1C26)
     static let calmRing = Color(light: 0xCDEBFB, dark: 0x183044)
+    /// A dry pipe in the craving puzzle.
+    static let pipe = Color(light: 0x8FA9BA, dark: 0x55707F)
     static let calmRingDeep = Color(light: 0xA9DCF8, dark: 0x1F4560)
 
     /// Money not spent.
@@ -86,20 +91,23 @@ private extension UIColor {
 
 // MARK: - Type
 
-/// Rounded system type throughout. It keeps Dynamic Type for free and gives the
-/// friendly feel without shipping a font.
+/// The system face for everything that's read, and the rounded cut for the big numbers, where
+/// it belongs to the sprout. Both follow Dynamic Type.
 enum Typeface {
     static func hero(_ size: CGFloat) -> Font {
         .system(size: size, weight: .heavy, design: .rounded).monospacedDigit()
     }
 
-    static let title = Font.system(.title, design: .rounded, weight: .heavy)
-    static let voice = Font.system(.title3, design: .rounded, weight: .bold)
-    static let voiceSmall = Font.system(.subheadline, design: .rounded, weight: .semibold)
-    static let row = Font.system(.subheadline, design: .rounded, weight: .semibold)
-    static let label = Font.system(.caption, design: .rounded, weight: .heavy)
-    static let chip = Font.system(.callout, design: .rounded, weight: .heavy).monospacedDigit()
-    static let button = Font.system(.headline, design: .rounded, weight: .heavy)
+    static let title = Font.system(.title, weight: .bold)
+    static let voice = Font.system(.title3, weight: .semibold)
+    static let voiceSmall = Font.system(.subheadline, weight: .medium)
+    static let row = Font.system(.subheadline, weight: .medium)
+    /// The main line of a list row or a card.
+    static let rowTitle = Font.system(.body, weight: .semibold)
+    static let label = Font.system(.footnote, weight: .semibold)
+    /// The title above a group of rows or a card.
+    static let section = Font.system(.headline, weight: .semibold)
+    static let button = Font.system(.headline, weight: .semibold)
 }
 
 // MARK: - Spacing
@@ -123,6 +131,8 @@ enum ContentWidth {
 
 enum Radius {
     static let button: CGFloat = 16
+    /// The square behind an icon at the start of a row.
+    static let badge: CGFloat = 11
     static let card: CGFloat = 24
     static let chip: CGFloat = 999
     static let stone: CGFloat = 3

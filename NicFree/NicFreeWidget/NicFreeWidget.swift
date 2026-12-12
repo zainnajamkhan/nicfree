@@ -16,6 +16,7 @@ struct NicFreeWidgetBundle: WidgetBundle {
         SproutWidget()
         CravingWidget()
         CravingControl()
+        CravingActivityWidget()
     }
 }
 

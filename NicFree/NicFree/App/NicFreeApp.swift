@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import UserNotifications
 
 extension EnvironmentValues {
     /// True when the saved history could not be opened and the app is running on a
@@ -22,6 +23,10 @@ struct NicFreeApp: App {
 
     init() {
         (container, storeIsTemporary) = Self.makeContainer()
+        // Before the first screen, or a tap that launches the app is missed.
+        UNUserNotificationCenter.current().delegate = NotificationRouter.shared
+        // A craving left open when the app was closed has nothing to end it.
+        CravingLiveActivity.endAll()
     }
 
     var body: some Scene {
@@ -60,7 +65,7 @@ struct NicFreeApp: App {
     /// CloudKit is intentionally absent until the developer account is active. It is
     /// added as a mirror in slice 5, never as the source of truth.
     private static func makeContainer() -> (ModelContainer, isTemporary: Bool) {
-        let schema = Schema([Habit.self, DayRecord.self, CravingEvent.self, CopingPlan.self])
+        let schema = Schema(AppModels.all)
 
         let onDisk = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         #if DEBUG

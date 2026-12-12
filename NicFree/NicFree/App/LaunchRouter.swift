@@ -18,8 +18,15 @@ import Observation
 final class LaunchRouter {
     static let shared = LaunchRouter()
 
-    /// Set when something asked for the craving screen. Home reads it and clears it.
+    /// Set when something asked for the craving screen. The tabs read it and clears it.
     var pendingCraving = false
+
+    /// Set when the evening note's reminder was tapped. Today reads it and clears it.
+    var pendingEvening = false
+
+    /// True from the moment the craving screen opens until it and the slip sheet after it are
+    /// gone, so nothing on Today opens on top of either.
+    var isRidingOut = false
 
     /// `nicfree://craving` opens the craving screen. `nicfree://challenge` just opens Home.
     func handle(_ url: URL) {

@@ -51,26 +51,93 @@ private struct TemporaryStoreView: View {
     }
 }
 
-/// Home, the milestone path, the record, and the paid Insights screen.
+/// Today, the plan and the record. The craving button sits above the tab bar on all three,
+/// because a craving doesn't wait for the right tab.
 private struct MainTabs: View {
+    private enum AppTab: Hashable { case today, plan, progress }
+
+    @Environment(\.modelContext) private var context
+    @Environment(LaunchRouter.self) private var router
+    @Query private var habits: [Habit]
+    @Query(sort: \DayRecord.day, order: .reverse) private var usedDays: [DayRecord]
+
+    @State private var tab: AppTab = .today
+    @State private var showingCraving = false
+    @State private var pendingSlip = false
+    @State private var editingSlip = false
+
+    private var today: Date { Calendar.current.startOfDay(for: Date()) }
+    private var todaysRecord: DayRecord? { usedDays.first { $0.day == today } }
+
     var body: some View {
         // On iPhone a tab bar; on iPad a tab bar along the top that turns into a sidebar.
-        TabView {
-            Tab("Home", systemImage: "house.fill") {
+        TabView(selection: $tab) {
+            Tab("Today", systemImage: "house.fill", value: AppTab.today) {
                 HomeView()
             }
-            Tab("Path", systemImage: "point.topleft.down.to.point.bottomright.curvepath.fill") {
-                PathView()
+            Tab("Plan", systemImage: "checklist", value: AppTab.plan) {
+                PlanView()
             }
-            Tab("History", systemImage: "calendar") {
-                NavigationStack { HistoryView() }
-            }
-            Tab("Insights", systemImage: "chart.bar.fill") {
-                NavigationStack { InsightsView() }
+            Tab("Progress", systemImage: "chart.bar.fill", value: AppTab.progress) {
+                ProgressScreen()
             }
         }
         .tabViewStyle(.sidebarAdaptable)
+        .tabViewBottomAccessory {
+            Button { showingCraving = true } label: {
+                Label("I'm having a craving", systemImage: "wind")
+                    .font(Typeface.button)
+                    .foregroundStyle(Palette.onAccent)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Palette.accent, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("craving")
+        }
         .tint(Palette.accent)
+        .modifier(Upkeep())
+        .fullScreenCover(isPresented: $showingCraving, onDismiss: {
+            if pendingSlip {
+                pendingSlip = false
+                editingSlip = true
+            } else {
+                router.isRidingOut = false
+            }
+        }) {
+            if let habit = habits.first {
+                CravingView(habit: habit) { seconds, tool in
+                    logSlip(heldOutSeconds: seconds, tool: tool)
+                    pendingSlip = true
+                }
+            }
+        }
+        .sheet(isPresented: $editingSlip, onDismiss: { router.isRidingOut = false }) {
+            SlipLogView(existing: todaysRecord, day: today)
+                .presentationDetents([.medium, .large])
+        }
+        .onChange(of: showingCraving) { _, showing in
+            if showing { router.isRidingOut = true }
+        }
+        // The Lock Screen widget, Control Centre and the Action Button all land here.
+        .onChange(of: router.pendingCraving, initial: true) { _, pending in
+            guard pending else { return }
+            router.pendingCraving = false
+            showingCraving = true
+        }
+        .onChange(of: router.pendingEvening, initial: true) { _, pending in
+            if pending { tab = .today }
+        }
+    }
+
+    /// "I used" is the slip. It's written the moment it's tapped, so closing the details
+    /// sheet afterwards can't lose it; the sheet only adds how much and what set it off.
+    private func logSlip(heldOutSeconds: Int, tool: CravingTool) {
+        guard todaysRecord == nil else { return }
+        context.insert(DayRecord(day: today))
+        context.insert(CravingEvent(heldOutSeconds: heldOutSeconds, resisted: false, tool: tool))
     }
 }
 
@@ -78,5 +145,5 @@ private struct MainTabs: View {
     RootView()
         .environment(PurchaseStore())
         .environment(LaunchRouter.shared)
-        .modelContainer(for: [Habit.self, DayRecord.self, CravingEvent.self, CopingPlan.self], inMemory: true)
+        .modelContainer(for: AppModels.all, inMemory: true)
 }

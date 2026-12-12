@@ -32,6 +32,12 @@ struct PathView: View {
     private enum Stage { case reached, next, later }
 
     var body: some View {
+        content
+            .navigationTitle("Milestones")
+            .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var content: some View {
         Screen {
             if let stats {
                 let free = stats.lifetimeFreeDays
@@ -102,8 +108,6 @@ struct PathView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Your path")
                     .font(Typeface.label)
-                    .textCase(.uppercase)
-                    .letterSpacing(1.0)
                     .foregroundStyle(Palette.onAccent.opacity(0.8))
                 Text(String(inflecting: "^[\(free) free day](inflect: true)"))
                     .font(Typeface.title)
@@ -130,18 +134,13 @@ struct PathView: View {
         }
         .padding(Space.m + 2)
         .background(Palette.accent, in: RoundedRectangle(cornerRadius: Radius.button + 2))
-        .background(
-            RoundedRectangle(cornerRadius: Radius.button + 2)
-                .fill(Palette.accentDeep)
-                .offset(y: 4)
-        )
         .accessibilityElement(children: .contain)
     }
 
     // MARK: - Sprout
 
     /// Where the sprout is now, and a faded preview of what it turns into next, so this card
-    /// says something Home doesn't: Home is the plant today, this is the road ahead.
+    /// says something Today doesn't: Today is the plant today, this is the road ahead.
     private func sproutCard(finished: Int) -> some View {
         let index = Sprout.stageIndex(freeDays: finished)
         let stage = Sprout.stages[index]
@@ -153,7 +152,7 @@ struct PathView: View {
             if let next {
                 HStack(alignment: .bottom, spacing: Space.s) {
                     sproutColumn(Sprout(freeDays: finished), caption: "Now", name: stage.name, size: 96)
-                    Image(systemName: "arrow.right")
+                    Image(systemName: "arrow.forward")
                         .font(.title3.weight(.heavy))
                         .foregroundStyle(Palette.sun)
                         .padding(.bottom, 56)
@@ -173,7 +172,7 @@ struct PathView: View {
                     Sprout(freeDays: finished).frame(width: 110, height: 110)
                     VStack(alignment: .leading, spacing: Space.xs) {
                         Text(stage.name)
-                            .font(.system(.title3, design: .rounded, weight: .heavy))
+                            .font(Typeface.voice)
                             .foregroundStyle(Palette.ink)
                         Text("Fully grown. It stays this way for good.")
                             .font(Typeface.row)
@@ -183,11 +182,7 @@ struct PathView: View {
             }
         }
         .padding(Space.m)
-        .background(Palette.sunQuiet.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.card))
-        .overlay(
-            RoundedRectangle(cornerRadius: Radius.card)
-                .strokeBorder(Palette.sun.opacity(0.45), style: StrokeStyle(lineWidth: 2, dash: [7, 6]))
-        )
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: Radius.card))
     }
 
     private func sproutColumn(_ sprout: some View, caption: String, name: LocalizedStringResource, size: CGFloat) -> some View {
@@ -195,10 +190,9 @@ struct PathView: View {
             sprout.frame(width: size, height: size)
             Text(caption)
                 .font(Typeface.label)
-                .textCase(.uppercase)
                 .foregroundStyle(Palette.inkFaint)
             Text(name)
-                .font(.system(.subheadline, design: .rounded, weight: .heavy))
+                .font(Typeface.rowTitle)
                 .foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center)
         }
@@ -218,7 +212,7 @@ struct PathView: View {
                     node(state)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title(for: milestone))
-                            .font(.system(.body, design: .rounded, weight: .heavy))
+                            .font(Typeface.rowTitle)
                             .foregroundStyle(Palette.ink)
                         if let subtitle = subtitle(for: state, milestone: milestone, free: free) {
                             Text(subtitle)
@@ -300,6 +294,6 @@ struct PathView: View {
 }
 
 #Preview {
-    PathView()
-        .modelContainer(for: [Habit.self, DayRecord.self, CravingEvent.self, CopingPlan.self], inMemory: true)
+    NavigationStack { PathView() }
+        .modelContainer(for: AppModels.all, inMemory: true)
 }

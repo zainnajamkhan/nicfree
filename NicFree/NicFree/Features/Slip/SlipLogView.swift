@@ -271,5 +271,5 @@ struct SlipLogView: View {
 
 #Preview {
     SlipLogView(existing: nil, day: Calendar.current.startOfDay(for: Date()))
-        .modelContainer(for: [Habit.self, DayRecord.self, CravingEvent.self, CopingPlan.self], inMemory: true)
+        .modelContainer(for: AppModels.all, inMemory: true)
 }

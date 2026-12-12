@@ -179,6 +179,15 @@ final class Habit {
     /// for when someone offers, a money goal, a note for the hardest moment.
     var planChoices: [String: String] = [:]
 
+    // MARK: Reminders (added 2026-12-12, additive)
+
+    /// The opt-in note shortly before the time cravings usually come. Off by default.
+    var headsUpOn: Bool = false
+
+    /// Milestone notes were always on once notifications were allowed, so this records the
+    /// choice to switch them off rather than on.
+    var milestoneNotesOff: Bool = false
+
     init(
         form: NicotineForm = .vape,
         unit: ConsumptionUnit = .disposable,
@@ -274,6 +283,8 @@ final class CravingEvent {
     /// A `CravingTrigger` raw value, or the person's own words.
     var triggerRaw: String?
     var note: String?
+    /// The `CravingTool` on screen when it passed. Nil for anything logged before 2026-12.
+    var toolRaw: String?
 
     init(
         occurredAt: Date = Date(),
@@ -281,7 +292,8 @@ final class CravingEvent {
         resisted: Bool = true,
         trigger: CravingTrigger? = nil,
         triggerRaw: String? = nil,
-        note: String? = nil
+        note: String? = nil,
+        tool: CravingTool? = nil
     ) {
         self.occurredAt = occurredAt
         self.heldOutSeconds = heldOutSeconds
@@ -289,10 +301,42 @@ final class CravingEvent {
         // `triggerRaw` carries the person's own words when none of the listed triggers fit.
         self.triggerRaw = triggerRaw ?? trigger?.rawValue
         self.note = note
+        self.toolRaw = tool?.rawValue
     }
 
     var trigger: CravingTrigger? {
         get { triggerRaw.flatMap(CravingTrigger.init(rawValue:)) }
         set { triggerRaw = newValue?.rawValue }
     }
+}
+
+// MARK: - Evening note
+
+/// "How was today?", one a day at most and always optional. It never counts toward anything:
+/// a day without one is just a day without one.
+@Model
+final class EveningNote {
+    /// Always normalised with `Calendar.startOfDay(for:)`.
+    var day: Date = Date()
+    var feelRaw: String?
+    /// `EveningHelp` raw values.
+    var helped: [String] = []
+
+    init(day: Date, feel: EveningFeel? = nil, helped: [EveningHelp] = []) {
+        self.day = day
+        self.feelRaw = feel?.rawValue
+        self.helped = helped.map(\.rawValue)
+    }
+
+    var feel: EveningFeel? { feelRaw.flatMap(EveningFeel.init(rawValue:)) }
+}
+
+// MARK: - Schema
+
+/// Every model, in one place, so the app, its previews and its tests always open the same
+/// store. Changes here are additive only.
+enum AppModels {
+    static let all: [any PersistentModel.Type] = [
+        Habit.self, DayRecord.self, CravingEvent.self, CopingPlan.self, EveningNote.self,
+    ]
 }

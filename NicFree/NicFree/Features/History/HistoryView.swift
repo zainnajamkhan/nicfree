@@ -10,8 +10,8 @@ import Charts
 /// The record, in three readings: every day at a glance, the total over time, and the
 /// individual events.
 ///
-/// Free: the last seven days of events. Paid: the year grid, the total over time, and
-/// every event.
+/// Opened from Progress. Free: the last seven days of events. Paid: every month, the total
+/// over time, and every event.
 struct HistoryView: View {
     @Environment(PurchaseStore.self) private var store
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -53,15 +53,13 @@ struct HistoryView: View {
                                 gridSection(stats)
                                 chartSection(stats)
                             }
-                        } else {
-                            LockedHistoryPreview()
-                                .padding(.top, Space.m)
                         }
                         timelineSection
                     }
-                    .padding(.horizontal, sizeClass == .regular ? Space.xl : Space.l)
+                    .padding(.horizontal, sizeClass == .regular ? Space.xl : Space.m)
                     .frame(maxWidth: sizeClass == .regular ? ContentWidth.wide : ContentWidth.readable)
                     .frame(maxWidth: .infinity)
+                    .padding(.top, store.isUnlocked ? 0 : Space.m)
                     .padding(.bottom, Space.xxl)
                 }
             }
@@ -69,7 +67,7 @@ struct HistoryView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !store.isUnlocked {
                 UnlockBar { showingPaywall = true }
-                    .padding(.horizontal, sizeClass == .regular ? Space.xl : Space.l)
+                    .padding(.horizontal, sizeClass == .regular ? Space.xl : Space.m)
             }
         }
         .sheet(isPresented: $showingPaywall) { PaywallView() }
@@ -77,7 +75,7 @@ struct HistoryView: View {
             SlipLogView(existing: record, day: record.day)
                 .presentationDetents([.medium, .large])
         }
-        .navigationTitle("History")
+        .navigationTitle("Your log")
         .navigationBarTitleDisplayMode(.inline)
         .tint(Palette.accent)
     }
@@ -101,6 +99,7 @@ struct HistoryView: View {
                 )
                 StatRow("Longest run", value: String(inflecting: "^[\(stats.longestRun) day](inflect: true)"))
             }
+            .card()
         }
         .padding(.top, Space.m)
     }
@@ -266,7 +265,7 @@ struct HistoryView: View {
 
     private var timelineSection: some View {
         VStack(alignment: .leading, spacing: Space.m) {
-            SectionLabel("Events")
+            SectionLabel(store.isUnlocked ? "Events" : "The last seven days")
 
             if entries.isEmpty {
                 Text("Nothing here yet. That’s a good thing!")
@@ -278,6 +277,8 @@ struct HistoryView: View {
                         row(entry)
                     }
                 }
+                .background(Palette.surface)
+                .clipShape(RoundedRectangle(cornerRadius: Radius.card))
             }
         }
     }
@@ -317,7 +318,7 @@ struct HistoryView: View {
                     .monospacedDigit()
 
                 if entry.slip != nil {
-                    Image(systemName: "chevron.right")
+                    Image(systemName: "chevron.forward")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(Palette.inkFaint)
                 }
@@ -325,6 +326,7 @@ struct HistoryView: View {
             .contentShape(Rectangle())
             .font(Typeface.row)
             .padding(.vertical, Space.m * 0.7)
+            .padding(.horizontal, Space.m)
         }
         .accessibilityElement(children: .combine)
     }
@@ -373,17 +375,5 @@ struct HistoryView: View {
         let title: String
         let detail: String?
         var slip: DayRecord? = nil
-    }
-}
-
-private extension View {
-    /// The same outlined card as Home's sprout card.
-    func card() -> some View {
-        padding(Space.m + 4)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(
-                RoundedRectangle(cornerRadius: Radius.card)
-                    .strokeBorder(Palette.hairline, lineWidth: 2)
-            )
     }
 }
