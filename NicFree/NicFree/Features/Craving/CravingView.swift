@@ -70,6 +70,7 @@ struct CravingView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close")
+                .accessibilityIdentifier("closeCraving")
                 .padding(Space.m)
             }
         }
@@ -165,6 +166,7 @@ struct CravingView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(isOn ? [.isSelected] : [])
+                    .accessibilityIdentifier("tool-\(String(describing: item))")
                 }
             }
             .frame(maxWidth: .infinity)

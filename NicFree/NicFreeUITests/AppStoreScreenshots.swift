@@ -91,27 +91,68 @@ final class AppStoreScreenshots: XCTestCase {
     @MainActor
     func testTourInLanguage() throws {
         let language = try XCTUnwrap(ProcessInfo.processInfo.environment["L10N"], "Set L10N to a language code")
+        let dark = ProcessInfo.processInfo.environment["DARK"] == "1"
+        let tag = dark ? "\(language)-dark" : language
         let app = XCUIApplication()
-        app.launchArguments = ["-seedScreenshotData", "-unlockForScreenshots", "-AppleLanguages", "(\(language))"]
+        app.launchArguments = ["-seedScreenshotData", "-unlockForScreenshots", "-eveningForUITests", "-AppleLanguages", "(\(language))"]
+            + (dark ? ["-forceDarkForUITests"] : [])
         app.launch()
 
         let tabs = app.tabBars.buttons
         XCTAssertTrue(tabs.element(boundBy: 0).waitForExistence(timeout: 10))
         sleep(1)
-        shot("\(language)-1-home")
-        for (index, name) in [(1, "path"), (2, "history"), (3, "insights")] {
-            tabs.element(boundBy: index).tap()
-            sleep(2)
-            shot("\(language)-\(index + 1)-\(name)")
-        }
-
-        // Settings, scrolled to the language picker.
-        tabs.element(boundBy: 0).tap()
-        app.buttons["settings"].firstMatch.tap()
-        sleep(1)
+        shot("\(tag)-1-today")
         app.swipeUp()
         sleep(1)
-        shot("\(language)-5-settings")
+        shot("\(tag)-1b-today-down")
+        app.swipeUp()
+        sleep(1)
+        shot("\(tag)-1c-today-end")
+
+        tabs.element(boundBy: 1).tap()
+        sleep(2)
+        shot("\(tag)-2-plan")
+        app.swipeUp()
+        sleep(1)
+        shot("\(tag)-2b-plan-down")
+
+        tabs.element(boundBy: 2).tap()
+        sleep(2)
+        shot("\(tag)-3-progress")
+        for step in ["b", "c", "d"] {
+            app.swipeUp()
+            sleep(1)
+            shot("\(tag)-3\(step)-progress")
+        }
+
+        // The craving screen and each tool.
+        tabs.element(boundBy: 0).tap()
+        app.buttons["craving"].firstMatch.tap()
+        sleep(3)
+        shot("\(tag)-4-craving")
+        for tool in ["water", "squeeze", "plan"] {
+            let button = app.buttons["tool-\(tool)"]
+            guard button.exists else { continue }
+            button.tap()
+            sleep(1)
+            shot("\(tag)-4-tool-\(tool)")
+        }
+        app.buttons["closeCraving"].tap()
+
+        // The evening note.
+        app.buttons["evening"].firstMatch.tap()
+        sleep(1)
+        shot("\(tag)-5-evening")
+        app.swipeDown(velocity: .fast)
+        sleep(1)
+
+        // Settings, then its first page.
+        app.buttons["settings"].firstMatch.tap()
+        sleep(1)
+        shot("\(tag)-6-settings")
+        app.swipeUp()
+        sleep(1)
+        shot("\(tag)-6b-settings")
     }
 
     /// Walks the app at a watchable pace while `tools/app-preview.sh` records the screen:
