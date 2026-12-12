@@ -150,6 +150,8 @@ struct TotalCard: View {
                     .contentTransition(.numericText(value: Double(stats.lifetimeFreeDays)))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
+                    // Beside the larger sprout on iPad it was squeezed to half its size.
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(stats.lifetimeFreeDays == 1 ? "free day" : "free days")
                     .font(Typeface.voice)
                     .foregroundStyle(Palette.ink)
