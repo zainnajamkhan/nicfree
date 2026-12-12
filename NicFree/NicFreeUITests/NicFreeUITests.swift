@@ -31,6 +31,23 @@ final class NicFreeUITests: XCTestCase {
         button.tap()
     }
 
+    /// The log sits at the end of Progress.
+    private func openLog(_ app: XCUIApplication) {
+        openTab(app, "Progress")
+        let log = app.buttons["log"]
+        XCTAssertTrue(log.waitForExistence(timeout: 8))
+        for _ in 0..<8 where !log.isHittable || log.frame.maxY > app.frame.maxY - 170 { app.swipeUp() }
+        log.tap()
+        XCTAssertTrue(app.navigationBars["Your log"].waitForExistence(timeout: 5))
+    }
+
+    /// A row scrolled clear of the craving button and the tab bar, then tapped.
+    private func tapRow(_ app: XCUIApplication, _ row: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(row.waitForExistence(timeout: 8), file: file, line: line)
+        for _ in 0..<6 where !row.isHittable || row.frame.maxY > app.frame.maxY - 170 { app.swipeUp() }
+        row.tap()
+    }
+
     private func tap(_ app: XCUIApplication, _ label: String, file: StaticString = #filePath, line: UInt = #line) {
         let button = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", label)).firstMatch
         XCTAssertTrue(button.waitForExistence(timeout: 5), "No button labelled \(label)", file: file, line: line)
@@ -42,7 +59,7 @@ final class NicFreeUITests: XCTestCase {
     private func tapClear(_ app: XCUIApplication, _ label: String, file: StaticString = #filePath, line: UInt = #line) {
         let button = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", label)).firstMatch
         XCTAssertTrue(button.waitForExistence(timeout: 5), "No button labelled \(label)", file: file, line: line)
-        let pinned = app.buttons["CONTINUE"]
+        let pinned = app.buttons["Continue"]
         for _ in 0..<4 where !button.isHittable || (pinned.exists && button.frame.intersects(pinned.frame)) { app.swipeUp() }
         button.tap()
     }
@@ -164,14 +181,18 @@ final class NicFreeUITests: XCTestCase {
         XCTAssertTrue(planCard.waitForExistence(timeout: 5))
         planCard.tap()
         XCTAssertTrue(app.staticTexts["The one rule: not one"].waitForExistence(timeout: 5))
-        tap(app, "All 14 days")
+        app.buttons["Close"].firstMatch.tap()
+        openTab(app, "Plan")
+        let path = app.buttons["planPath"]
+        XCTAssertTrue(path.waitForExistence(timeout: 5))
+        path.tap()
         XCTAssertTrue(app.navigationBars["Your plan"].waitForExistence(timeout: 5))
         // Days after today aren't open yet, and days 4 to 14 wait behind the unlock.
         XCTAssertTrue(app.staticTexts["Opens on day 2"].exists)
         XCTAssertTrue(app.staticTexts["The rest of your 14 days are part of the unlock"].exists)
         snap("plan path locked")
-        app.buttons["Close"].firstMatch.tap()
-        XCTAssertTrue(planCard.waitForExistence(timeout: 5), "Closing goes straight back to Home")
+        openTab(app, "Today")
+        XCTAssertTrue(planCard.waitForExistence(timeout: 5))
     }
 
     /// A walk through the plan for review: the path and a few missions, snapped. Day 14, with
@@ -189,8 +210,9 @@ final class NicFreeUITests: XCTestCase {
 
         let planCard = app.descendants(matching: .any)["planCard"]
         XCTAssertTrue(planCard.waitForExistence(timeout: 5))
-        planCard.tap()
-        tap(app, "All 14 days")
+        openTab(app, "Plan")
+        snap("plan tab")
+        app.buttons["planPath"].tap()
         XCTAssertTrue(app.navigationBars["Your plan"].waitForExistence(timeout: 5))
         snap("plan path")
 
@@ -202,7 +224,7 @@ final class NicFreeUITests: XCTestCase {
             row.tap()
             XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "I did it")).firstMatch.waitForExistence(timeout: 3), "\(title) opens")
             snap("mission \(title)")
-            app.navigationBars.buttons.element(boundBy: 0).tap()
+            app.buttons["Close"].firstMatch.tap()
             XCTAssertTrue(app.navigationBars["Your plan"].waitForExistence(timeout: 3))
         }
     }
@@ -233,25 +255,27 @@ final class NicFreeUITests: XCTestCase {
         XCTAssertEqual(total.value as? String, "62")
     }
 
-    /// Before the unlock, History and Insights show crisp examples of what they hold, tagged as
-    /// examples, and a button that opens the paywall. Nothing is blurred.
+    /// Before the unlock, Progress shows milestones and the last week for free, and crisp
+    /// examples of the rest with a button that opens the paywall. Nothing is blurred.
     @MainActor
-    func testLockedScreensShowExamples() throws {
+    func testLockedProgressShowsExamples() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-seedScreenshotData"]
         app.launch()
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "craving")).firstMatch.waitForExistence(timeout: 10))
 
-        app.tabBars.buttons["History"].tap()
-        XCTAssertTrue(app.staticTexts["Every day, at a glance"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Example"].exists)
-        snap("Locked 01 history")
+        openTab(app, "Progress")
+        XCTAssertTrue(app.buttons["allMilestones"].waitForExistence(timeout: 10))
+        snap("Locked 01 progress")
+        app.buttons["log"].tap()
+        XCTAssertTrue(app.navigationBars["Your log"].waitForExistence(timeout: 5))
+        snap("Locked 02 log")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
 
-        app.tabBars.buttons["Insights"].tap()
-        XCTAssertTrue(app.staticTexts["What sets cravings off?"].waitForExistence(timeout: 5))
-        snap("Locked 02 insights")
-
-        tap(app, "See what unlocks")
+        let unlock = app.buttons["See what unlocks"]
+        for _ in 0..<6 where !unlock.isHittable { app.swipeUp() }
+        XCTAssertTrue(app.staticTexts["What sets cravings off?"].exists)
+        snap("Locked 03 examples")
+        unlock.tap()
         XCTAssertTrue(app.staticTexts["Unlock NicFree"].waitForExistence(timeout: 5))
     }
 
@@ -290,8 +314,7 @@ final class NicFreeUITests: XCTestCase {
         app.launchArguments = ["-seedScreenshotData", "-unlockForScreenshots"]
         app.launch()
 
-        openTab(app, "History")
-        XCTAssertTrue(app.navigationBars["History"].waitForExistence(timeout: 5))
+        openLog(app)
         snap("History 01 grid")
 
         let hint = app.staticTexts["So far. Tap a dot to look back."]
@@ -386,8 +409,7 @@ final class NicFreeUITests: XCTestCase {
         let planCard = app.descendants(matching: .any)["planCard"]
         XCTAssertTrue(planCard.waitForExistence(timeout: 5), "Home offers today's plan step")
         // At large text sizes the card sits under the pinned craving button until scrolled.
-        app.swipeUp()
-        planCard.tap()
+        tapRow(app, planCard)
         // The card opens straight into today's mission, which is done by doing it.
         let hold = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "Hold to commit")).firstMatch
         XCTAssertTrue(hold.waitForExistence(timeout: 5))
@@ -420,11 +442,8 @@ final class NicFreeUITests: XCTestCase {
         }
 
         // A slip, once Home is back in front.
-        let slipLink = app.buttons["Log a slip"]
-        XCTAssertTrue(slipLink.waitForExistence(timeout: 5))
-        let hittable = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: slipLink)
-        wait(for: [hittable], timeout: 5)
-        slipLink.tap()
+        sleep(1)
+        tapRow(app, app.buttons["Log a slip"])
         tap(app, "Just a little")
         snap("07 slip sheet")
         let save = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Save")).firstMatch
@@ -443,7 +462,8 @@ final class NicFreeUITests: XCTestCase {
         // Logged by mistake: it can be removed, and the day is free again.
         let total = app.descendants(matching: .any)["Free days, all time"]
         let before = Int(total.value as? String ?? "") ?? -1
-        tap(app, "Edit today's slip")
+        snap("07d today after a slip")
+        tapRow(app, app.buttons["Edit today's slip"])
         tap(app, "Remove this slip")
         XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 3))
         snap("07c remove slip")
@@ -454,22 +474,25 @@ final class NicFreeUITests: XCTestCase {
         XCTAssertEqual(Int(total.value as? String ?? ""), before + 1)
 
         // Tabs, each checked by what is on screen rather than trusted.
-        openTab(app, "Path")
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Your path")).firstMatch.waitForExistence(timeout: 3))
-        snap("08 path")
-        openTab(app, "History")
-        XCTAssertTrue(app.navigationBars["History"].waitForExistence(timeout: 3))
-        snap("09 history")
+        openTab(app, "Plan")
+        XCTAssertTrue(app.buttons["planPath"].waitForExistence(timeout: 5))
+        snap("08 plan")
+        openTab(app, "Progress")
+        app.buttons["allMilestones"].tap()
+        XCTAssertTrue(app.navigationBars["Milestones"].waitForExistence(timeout: 5))
+        snap("08b milestones")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        snap("09 progress")
 
-        // Insights is the paid screen: locked, it offers the paywall once.
-        openTab(app, "Insights")
-        tap(app, "See what unlocks")
+        let unlock = app.buttons["See what unlocks"]
+        for _ in 0..<14 where !unlock.exists || !unlock.isHittable { app.swipeUp() }
+        unlock.tap()
         XCTAssertTrue(app.staticTexts["Unlock NicFree"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Restore purchase"].exists, "Restore must be visible on the paywall")
         sleep(2)
         snap("09b paywall")
         tap(app, "Close")
-        openTab(app, "Home")
+        openTab(app, "Today")
         sleep(1)
         snap("10 home after a craving and a slip")
     }
@@ -500,9 +523,7 @@ final class NicFreeUITests: XCTestCase {
         app.launchArguments = ["-freshStoreForUITests", "-seedScreenshotData"]
         app.launch()
 
-        let slipLink = app.buttons["Log a slip"]
-        XCTAssertTrue(slipLink.waitForExistence(timeout: 8))
-        slipLink.tap()
+        tapRow(app, app.buttons["Log a slip"])
         tap(app, "Yesterday")
         tap(app, "Just a little")
         tap(app, "Save")
@@ -536,9 +557,7 @@ final class NicFreeUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-freshStoreForUITests", "-seedScreenshotData", "-unlockForScreenshots"]
         app.launch()
-        let tab = app.tabBars.buttons["History"].exists ? app.tabBars.buttons["History"] : app.buttons["History"].firstMatch
-        XCTAssertTrue(tab.waitForExistence(timeout: 8))
-        tab.tap()
+        openLog(app)
 
         let hint = app.staticTexts["So far. Tap a dot to look back."]
         XCTAssertTrue(hint.waitForExistence(timeout: 5))
@@ -548,5 +567,131 @@ final class NicFreeUITests: XCTestCase {
             app.swipeDown(velocity: .slow)
         }
         XCTAssertFalse(app.buttons["Back to today"].exists, "Scrolling must not select a day")
+    }
+
+    /// Every way to ride out a craving opens, and the puzzle's pipes turn.
+    @MainActor
+    func testCravingTools() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedScreenshotData", "-unlockForScreenshots"]
+        app.launch()
+
+        openTab(app, "Plan")
+        tap(app, "craving")
+        XCTAssertTrue(app.buttons["Water it"].waitForExistence(timeout: 8))
+        sleep(1)
+        snap("Tools 01 breathe")
+        app.buttons["Water it"].tap()
+        let pipe = app.buttons["Pipe 1, 1"]
+        XCTAssertTrue(pipe.waitForExistence(timeout: 3))
+        pipe.tap()
+        snap("Tools 02 water")
+        app.buttons["Squeeze"].tap()
+        snap("Tools 03 squeeze")
+        app.buttons["My plan"].tap()
+        snap("Tools 04 plan")
+        tap(app, "Close")
+    }
+
+    /// Settings is a list that opens pages; the widgets page and every row are there.
+    @MainActor
+    func testSettings() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedScreenshotData", "-unlockForScreenshots"]
+        app.launch()
+
+        XCTAssertTrue(app.buttons["settings"].firstMatch.waitForExistence(timeout: 8))
+        app.buttons["settings"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        sleep(1)
+        snap("Settings 01")
+        for page in ["What I used", "My reasons", "Tough moments"] {
+            tap(app, page)
+            XCTAssertTrue(app.navigationBars[page].waitForExistence(timeout: 5))
+            snap("Settings page \(page)")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        }
+        app.swipeUp()
+        snap("Settings 02")
+        let widgets = app.buttons["Widgets and shortcuts"]
+        tapRow(app, widgets)
+        XCTAssertTrue(app.staticTexts["Control Center"].waitForExistence(timeout: 5))
+        snap("Settings 03 widgets")
+    }
+
+    /// The evening note is offered, takes one tap, and shows what was said.
+    @MainActor
+    func testEveningNote() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedScreenshotData", "-unlockForScreenshots", "-eveningForUITests"]
+        app.launch()
+
+        let row = app.buttons["evening"]
+        tapRow(app, row)
+        tap(app, "Up and down")
+        tap(app, "A walk")
+        snap("Evening 01")
+        tapExact(app, "Done")
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.label.contains("Up and down"))
+        snap("Evening 02 today")
+    }
+
+    /// Past the first 14 days the plan goes on: the mission of the day opens and can be done.
+    @MainActor
+    func testLaterPlan() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedScreenshotData", "-unlockForScreenshots"]
+        app.launch()
+
+        openTab(app, "Plan")
+        snap("Later 01 plan")
+        tapExact(app, "Start")
+        XCTAssertTrue(app.staticTexts["A look back at your week"].waitForExistence(timeout: 5))
+        snap("Later 02 look back")
+        tap(app, "I did it")
+        tapRow(app, app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Days 31 to 90")).firstMatch)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Done")).firstMatch.waitForExistence(timeout: 5))
+        snap("Later 03 stretch")
+    }
+
+    /// The unlocked Progress tab, top to bottom, and the savings goal.
+    @MainActor
+    func testProgressAndGoal() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedScreenshotData", "-unlockForScreenshots"]
+        app.launch()
+
+        openTab(app, "Progress")
+        XCTAssertTrue(app.buttons["allMilestones"].waitForExistence(timeout: 8))
+        snap("Progress 01")
+        app.swipeUp()
+        snap("Progress 02")
+        tapRow(app, app.buttons["savingsGoal"])
+        let name = app.textFields["What is it?"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("Concert ticket")
+        app.textFields["Amount"].tap()
+        app.textFields["Amount"].typeText("500")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Concert ticket")).firstMatch.waitForExistence(timeout: 5))
+        sleep(1)
+        snap("Progress 03 goal")
+    }
+
+    /// The card after a milestone: share and fixing yesterday are two plain buttons.
+    @MainActor
+    func testFreeDayCard() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-seedScreenshotData", "-milestoneCardForUITests"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Two months free!"].waitForExistence(timeout: 10))
+        snap("Card 01")
+        tap(app, "Fix yesterday")
+        XCTAssertTrue(app.buttons["Yesterday"].waitForExistence(timeout: 5))
+        snap("Card 02 fix yesterday")
+        XCTAssertTrue(app.buttons["Yesterday"].isSelected, app.buttons["Yesterday"].debugDescription)
     }
 }

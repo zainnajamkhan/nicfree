@@ -44,6 +44,9 @@ enum Evening {
     static let startHour = 17
 
     static func isOpen(at now: Date = Date(), calendar: Calendar = .current) -> Bool {
-        calendar.component(.hour, from: now) >= startHour
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-eveningForUITests") { return true }
+        #endif
+        return calendar.component(.hour, from: now) >= startHour
     }
 }

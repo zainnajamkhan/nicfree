@@ -40,7 +40,14 @@ enum ScreenshotData {
             habit.lastCheckedThrough = today
             habit.lastCelebratedThrough = day(celebrateDays)
         }
+        // A plan finished a while ago, so Plan shows the weekly look back.
+        habit.planStartedAt = day(64)
+        habit.expectedTriggers = [CravingTrigger.phone, .coffee, .afterMeal].map(\.rawValue)
+        habit.savePlanIfNeeded()
+        habit.planStepsDone = habit.planSteps.map(\.id)
         context.insert(habit)
+        context.insert(CopingPlan(trigger: CravingTrigger.phone.rawValue, action: String(localized: "Chew gum")))
+        context.insert(CopingPlan(trigger: CravingTrigger.afterMeal.rawValue, action: String(localized: "Take a short walk")))
 
         // 65 days tracked, two used, so the hero reads 63 and the next milestone is 90.
         context.insert(DayRecord(day: day(41), intensity: .fewPuffs))

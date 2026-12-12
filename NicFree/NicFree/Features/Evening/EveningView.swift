@@ -113,6 +113,7 @@ struct EveningView: View {
                     .font(Typeface.button)
                     .foregroundStyle(isOn ? Palette.onAccent : Palette.ink)
                     .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
                     .padding(.horizontal, Space.s)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(isOn ? Palette.accent : Palette.surface, in: RoundedRectangle(cornerRadius: Radius.button))

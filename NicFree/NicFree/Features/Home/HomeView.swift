@@ -27,7 +27,13 @@ struct HomeView: View {
     @Query(sort: \EveningNote.day, order: .reverse) private var evenings: [EveningNote]
     @Query private var plans: [CopingPlan]
 
-    @State private var loggingSlip = false
+    /// The slip sheet, opened for today or, from the free day card, for yesterday.
+    private enum SlipRequest: String, Identifiable { case today, yesterday; var id: String { rawValue } }
+    @State private var slipRequest: SlipRequest?
+    private var loggingSlip: Bool {
+        get { slipRequest != nil }
+        nonmutating set { slipRequest = newValue ? .today : nil }
+    }
     @State private var showingSettings = false
     /// Drives the catch-up sheet by its data. A sheet opened from a separate Bool can render
     /// with the previous, empty list of days ("Any nicotine since ?").
@@ -35,7 +41,6 @@ struct HomeView: View {
     @State private var celebration: CelebrationMoment?
     /// The inline "another free day" card. Dismissed by tapping its cross, never a takeover.
     @State private var freeDayNote: FreeDayNote?
-    @State private var slipForYesterday = false
     @State private var missionRoute: MissionRoute?
     @State private var showingPaywall = false
     @State private var showingEvening = false
@@ -93,8 +98,8 @@ struct HomeView: View {
                 }
             }
         }
-        .sheet(isPresented: $loggingSlip, onDismiss: { slipForYesterday = false }) {
-            SlipLogView(existing: slipForYesterday ? nil : todaysRecord, day: today, startOnYesterday: slipForYesterday)
+        .sheet(item: $slipRequest) { request in
+            SlipLogView(existing: request == .yesterday ? nil : todaysRecord, day: today, startOnYesterday: request == .yesterday)
                 .presentationDetents([.medium, .large])
         }
         .sheet(item: $missionRoute) { route in
@@ -247,8 +252,7 @@ struct HomeView: View {
                     sharingNote = ShareMoment(days: milestone, sproutDays: milestone, milestone: milestone)
                 },
                 onFixYesterday: {
-                    slipForYesterday = true
-                    loggingSlip = true
+                    slipRequest = .yesterday
                 },
                 onDismiss: { withAnimation(.smooth) { self.freeDayNote = nil } }
             )

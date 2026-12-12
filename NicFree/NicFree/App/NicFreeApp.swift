@@ -74,7 +74,7 @@ struct NicFreeApp: App {
         if arguments.contains("-seedScreenshotData"),
            let seeded = try? ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)]) {
             // 2 days back celebrates yesterday; 5 back passes the 60 day milestone.
-            let celebrateDays: Int? = arguments.contains("-celebrateMilestoneForUITests") ? 5
+            let celebrateDays: Int? = arguments.contains("-celebrateMilestoneForUITests") || arguments.contains("-milestoneCardForUITests") ? 5
                 : arguments.contains("-celebrateForUITests") ? 2 : nil
             ScreenshotData.seed(
                 into: seeded.mainContext,

@@ -45,7 +45,6 @@ struct SlipLogView: View {
             }
         }
         .onAppear {
-            chosenDay = startOnYesterday && canChooseYesterday ? yesterday : day
             intensity = existing?.intensity
             trigger = linkedCraving?.triggerRaw
         }
@@ -57,7 +56,11 @@ struct SlipLogView: View {
         }
     }
 
-    private var selectedDay: Date { chosenDay ?? day }
+    /// Resolved lazily: the habit query may not have loaded when the sheet first appears.
+    private var selectedDay: Date {
+        if let chosenDay { return chosenDay }
+        return startOnYesterday && canChooseYesterday ? (yesterday ?? day) : day
+    }
 
     private var yesterday: Date? {
         Calendar.current.date(byAdding: .day, value: -1, to: day)
