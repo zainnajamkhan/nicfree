@@ -14,6 +14,7 @@ import SwiftData
 struct ProgressScreen: View {
     @Environment(PurchaseStore.self) private var store
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var habits: [Habit]
     @Query(sort: \DayRecord.day, order: .reverse) private var usedDays: [DayRecord]
     @Query(sort: \CravingEvent.occurredAt) private var cravings: [CravingEvent]
@@ -29,7 +30,7 @@ struct ProgressScreen: View {
             if let habit {
                 let stats = stats(habit)
                 let insights = CravingInsights(cravings)
-                if sizeClass == .regular {
+                if sizeClass == .regular && !typeSize.isAccessibilitySize {
                     HStack(alignment: .top, spacing: Space.l) {
                         VStack(spacing: Space.l) {
                             milestones(stats)
@@ -40,7 +41,7 @@ struct ProgressScreen: View {
                         VStack(spacing: Space.l) {
                             if store.isUnlocked { InsightsCards(insights: insights) } else { LockedInsightsPreview() }
                             goal(stats, habit: habit)
-                            unlock
+                            if !store.isUnlocked { unlock }
                         }
                         .frame(maxWidth: .infinity)
                     }

@@ -17,6 +17,7 @@ struct HomeView: View {
     @Environment(\.storeIsTemporary) private var storeIsTemporary
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.requestReview) private var requestReview
     @Environment(\.modelContext) private var context
     @Environment(PurchaseStore.self) private var store
@@ -79,7 +80,7 @@ struct HomeView: View {
             if let habit, let stats {
                 VStack(spacing: Space.l) {
                     if storeIsTemporary { temporaryStoreNotice }
-                    if sizeClass == .regular {
+                    if sizeClass == .regular && !typeSize.isAccessibilitySize {
                         // iPad: the total on the left, everything to do in a column beside it.
                         HStack(alignment: .top, spacing: Space.l) {
                             hero(stats: stats, habit: habit, sproutSize: 260)

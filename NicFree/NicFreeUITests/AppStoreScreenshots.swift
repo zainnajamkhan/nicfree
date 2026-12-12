@@ -98,8 +98,9 @@ final class AppStoreScreenshots: XCTestCase {
             + (dark ? ["-forceDarkForUITests"] : [])
         app.launch()
 
-        let tabs = app.tabBars.buttons
-        XCTAssertTrue(tabs.element(boundBy: 0).waitForExistence(timeout: 10))
+        // By symbol name: iPad puts the tabs in a top bar, which isn't a tab bar element.
+        let tabs = ["house.fill", "checklist", "chart.bar.fill"].map { app.buttons[$0].firstMatch }
+        XCTAssertTrue(tabs[0].waitForExistence(timeout: 10))
         sleep(1)
         shot("\(tag)-1-today")
         app.swipeUp()
@@ -109,14 +110,14 @@ final class AppStoreScreenshots: XCTestCase {
         sleep(1)
         shot("\(tag)-1c-today-end")
 
-        tabs.element(boundBy: 1).tap()
+        tabs[1].tap()
         sleep(2)
         shot("\(tag)-2-plan")
         app.swipeUp()
         sleep(1)
         shot("\(tag)-2b-plan-down")
 
-        tabs.element(boundBy: 2).tap()
+        tabs[2].tap()
         sleep(2)
         shot("\(tag)-3-progress")
         for step in ["b", "c", "d"] {
@@ -126,7 +127,7 @@ final class AppStoreScreenshots: XCTestCase {
         }
 
         // The craving screen and each tool.
-        tabs.element(boundBy: 0).tap()
+        tabs[0].tap()
         app.buttons["craving"].firstMatch.tap()
         sleep(3)
         shot("\(tag)-4-craving")

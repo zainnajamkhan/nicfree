@@ -11,6 +11,7 @@ import Charts
 /// Part of the unlock.
 struct InsightsCards: View {
     let insights: CravingInsights
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         if insights.count == 0 {
@@ -58,27 +59,43 @@ struct InsightsCards: View {
             CardSection("What sets them off") {
                 VStack(spacing: Space.s + 4) {
                     ForEach(ranking.prefix(6), id: \.trigger) { item in
-                        HStack(spacing: Space.s) {
-                            Text(name(of: item.trigger))
-                                .font(Typeface.row)
-                                .foregroundStyle(Palette.ink)
-                                .frame(width: 130, alignment: .leading)
-                            GeometryReader { proxy in
-                                Capsule()
-                                    .fill(Palette.sky)
-                                    .frame(width: max(10, proxy.size.width * Double(item.count) / Double(top)))
-                            }
-                            .frame(height: 12)
-                            Text(item.count.formatted())
-                                .font(Typeface.row)
-                                .foregroundStyle(Palette.inkSoft)
-                                .monospacedDigit()
-                        }
+                        triggerRow(name(of: item.trigger), count: item.count, top: top)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("\(name(of: item.trigger)), \(item.count)")
                     }
                 }
                 .card()
+            }
+        }
+    }
+
+    /// Name, bar and count in a line. At accessibility text sizes the bar drops under the name,
+    /// because a fixed name column splits words in half.
+    @ViewBuilder
+    private func triggerRow(_ name: String, count: Int, top: Int) -> some View {
+        let label = Text(name).font(Typeface.row).foregroundStyle(Palette.ink)
+        let number = Text(count.formatted()).font(Typeface.row).foregroundStyle(Palette.inkSoft).monospacedDigit()
+        let bar = GeometryReader { proxy in
+            Capsule()
+                .fill(Palette.sky)
+                .frame(width: max(10, proxy.size.width * Double(count) / Double(top)))
+        }
+        .frame(height: 12)
+
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                HStack {
+                    label
+                    Spacer()
+                    number
+                }
+                bar
+            }
+        } else {
+            HStack(spacing: Space.s) {
+                label.frame(width: 130, alignment: .leading)
+                bar
+                number
             }
         }
     }

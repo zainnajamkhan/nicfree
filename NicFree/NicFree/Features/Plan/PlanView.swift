@@ -174,6 +174,7 @@ struct MissionSheet: View {
 struct PlanView: View {
     @Environment(PurchaseStore.self) private var store
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var habits: [Habit]
     @Query(sort: \CopingPlan.createdAt) private var plans: [CopingPlan]
 
@@ -187,7 +188,7 @@ struct PlanView: View {
     var body: some View {
         TabScreen(title: "Plan", subtitle: subtitle, habit: habit, showingSettings: $showingSettings) {
             if let habit {
-                if sizeClass == .regular {
+                if sizeClass == .regular && !typeSize.isAccessibilitySize {
                     HStack(alignment: .top, spacing: Space.l) {
                         VStack(spacing: Space.l) {
                             mission(habit)
