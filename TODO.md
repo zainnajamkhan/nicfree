@@ -6,14 +6,14 @@ Growth work (review gating, share message, ASO and monetization drafts) on `feat
 
 **First sale, 2026-12-10:** one unlock, United Kingdom, App Store Search, iPhone on iOS 27.2, downloaded and bought the same day, $9 proceeds, no refund as of 2026-12-11. Last 30 days: 388 impressions, 91 page views, 15 first-time downloads (4 from Pakistan), 10.6% conversion. Reach is the bottleneck, so ASO comes next.
 
-## Release 1.2.1 blockers
-DRAFT 2026-12-11: Zain to confirm, edit or discard each. Replaces 1.1.2, which the store won't accept now that 1.2 is live. On `release/1.2.1`, cut from `feature/growth` (shipped 1.2 plus the growth work).
+## Release 1.3 blockers
+Zain: everything ships as 1.3 (2026-12-12), not 1.2.1. DRAFT 2026-12-11: Zain to confirm, edit or discard each. Replaces 1.1.2, which the store won't accept now that 1.2 is live. On `release/1.2.1`, cut from `feature/growth` (shipped 1.2 plus the growth work).
 - [x] Zain decides whether the growth code ships in 1.2.1: yes, release everything (2026-12-11)
-- [ ] Version 1.2.1 build 8 (app and widget; 1.2 shipped the widget as 1.1.1); Release archive builds clean
+- [ ] Version 1.3 build 8 (app and widget; 1.2 shipped the widget as 1.1.1); Release archive builds clean
 - [ ] Zain picks name, subtitle and keywords (`docs/aso.md`)
 - [ ] es-MX name drops "Zyn"
 - [ ] Description and promo text checked against the chosen name and subtitle
-- [ ] Zain uploads and submits; tag `v1.2.1-build8`
+- [ ] Zain uploads and submits; tag `v1.3-build8`
 
 Redesign, added 2026-12-12 (Zain: "everything needs to go out in the next release"). On `feature/redesign`. Design: https://claude.ai/artifact/EBReRg6CxBtKFJGxp7HeSt
 - [ ] Three tabs (Today, Plan, Progress) with the craving button on all of them
