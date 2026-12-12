@@ -9,7 +9,7 @@ Growth work (review gating, share message, ASO and monetization drafts) on `feat
 ## Release 1.3 blockers
 Zain: everything ships as 1.3 (2026-12-12), not 1.2.1. DRAFT 2026-12-11: Zain to confirm, edit or discard each. Replaces 1.1.2, which the store won't accept now that 1.2 is live. On `release/1.2.1`, cut from `feature/growth` (shipped 1.2 plus the growth work).
 - [x] Zain decides whether the growth code ships in 1.2.1: yes, release everything (2026-12-11)
-- [ ] Version 1.3 build 8 (app and widget; 1.2 shipped the widget as 1.1.1); Release archive builds clean
+- [x] Version 1.3 build 8 (app and widget; 1.2 shipped the widget as 1.1.1); Release archive builds clean
 - [ ] Zain picks name, subtitle and keywords (`docs/aso.md`)
 - [ ] es-MX name drops "Zyn"
 - [ ] Description and promo text checked against the chosen name and subtitle
@@ -24,10 +24,12 @@ Redesign, added 2026-12-12 (Zain: "everything needs to go out in the next releas
 - [ ] Craving tools (breathe, pipe puzzle, squeeze, my plan) and a Live Activity
 - [ ] Heads-up before a tough moment, and the optional evening note
 - [ ] Paywall updated for what the unlock now holds
-- [ ] New strings in all six languages; `ToneTests` pass
+- [x] New strings in all six languages; `ToneTests` pass
 - [ ] Unit and UI tests pass; largest text, dark, Arabic and iPad checked
 - [ ] Zain on device: update over 1.2 keeps all history, notifications, Live Activity, widget
 - [ ] Store screenshots, What's New and the preview video redone for the new design
+  - Made 2026-12-12 on `feature/store-art-1.3`, for Zain to approve: 9 iPhone and 9 iPad frames, a 24.5 s preview, a 6 s teaser, What's New in six languages (`docs/LISTING.md`).
+- Tests 2026-12-12: 102 unit pass. UI pass, with 2 tests rerun after another run on the same simulator killed them. Purchase test not run. Largest text, dark, Arabic and iPad still to look over.
 
 ## Release 1.1.2 blockers
 Can't ship anymore: 1.2 is live and the store only accepts a higher version. Items moved to 1.2.1 above. Only Zain discards these.
@@ -57,6 +59,7 @@ DRAFT from recent commits: Zain to confirm, edit or discard each. Not release-re
 - [ ] Zain on device: onboarding (shortcuts, VoiceOver and widget checked 2026-11-25).
 
 ## Later
+- [ ] More "Water it" games (Zain, 2026-12-12): six proposed, waiting for his OK on the list, which are free, and which release.
 - [ ] Cut-down mode (Zain, 2026-12-12: not yet). It changes how days are counted, so it needs its own plan.
 - [ ] Growth (`feature/growth`, 2026-11-29). Zain to decide whether any of these become 1.2 blockers:
   - [x] Fill in `AppLinks.appStore`: `https://apps.apple.com/app/id6826886983` (2026-12-11, ships in 1.2.1)

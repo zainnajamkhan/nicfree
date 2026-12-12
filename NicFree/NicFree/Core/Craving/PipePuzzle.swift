@@ -83,6 +83,17 @@ struct PipePuzzle: Equatable {
         return tiles[last].openings.contains(2) && wet.contains(last)
     }
 
+    #if DEBUG
+    /// The path runs down the diagonal, every tile on it one turn short: turning 0, 1, 5, 6,
+    /// 10, 11 and 15 in that order brings the water down a tile at a time.
+    static let forScreenshots = PipePuzzle(tiles: [
+        Tile(shape: .corner, turns: 3), Tile(shape: .corner, turns: 1), Tile(shape: .straight, turns: 0), Tile(shape: .corner, turns: 1),
+        Tile(shape: .straight, turns: 1), Tile(shape: .corner, turns: 3), Tile(shape: .corner, turns: 1), Tile(shape: .straight, turns: 1),
+        Tile(shape: .corner, turns: 2), Tile(shape: .straight, turns: 0), Tile(shape: .corner, turns: 3), Tile(shape: .corner, turns: 1),
+        Tile(shape: .tee, turns: 0), Tile(shape: .corner, turns: 2), Tile(shape: .straight, turns: 1), Tile(shape: .straight, turns: 3),
+    ])
+    #endif
+
     // MARK: - Board
 
     private static func neighbour(of cell: Int, side direction: Int) -> Int? {

@@ -80,7 +80,8 @@ struct NicFreeApp: App {
                 into: seeded.mainContext,
                 awayDays: arguments.contains("-simulateAwayForUITests") ? 3 : nil,
                 celebrateDays: celebrateDays,
-                slipYesterday: arguments.contains("-thirstyForUITests")
+                slipYesterday: arguments.contains("-thirstyForUITests"),
+                planDay: arguments.contains("-seedEarlyPlanForScreenshots") ? 4 : nil
             )
             return (seeded, false)
         }

@@ -15,9 +15,17 @@ struct PipePuzzleView: View {
     /// Drawn at the size it is on Today.
     let sproutDays: Int
 
-    @State private var puzzle = PipePuzzle()
+    @State private var puzzle = Self.firstPuzzle()
 
     private let spacing: CGFloat = 4
+
+    private static func firstPuzzle() -> PipePuzzle {
+        #if DEBUG
+        // The store screenshots and preview video always solve the same board.
+        if ProcessInfo.processInfo.arguments.contains("-fixedPuzzleForScreenshots") { return .forScreenshots }
+        #endif
+        return PipePuzzle()
+    }
 
     var body: some View {
         let wet = puzzle.wet

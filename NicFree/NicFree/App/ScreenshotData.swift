@@ -14,12 +14,15 @@ enum ScreenshotData {
     /// `awayDays` sets the last visit that many days back, to exercise the catch-up question.
     /// `celebrateDays` sets the last celebration that many days back, so Home celebrates.
     /// `slipYesterday` adds a slip yesterday, so the sprout shows thirsty.
-    static func seed(into context: ModelContext, awayDays: Int? = nil, celebrateDays: Int? = nil, slipYesterday: Bool = false, now: Date = Date()) {
+    /// `planDay` starts over as someone on that day of the first 14, with the missions before it done.
+    static func seed(into context: ModelContext, awayDays: Int? = nil, celebrateDays: Int? = nil, slipYesterday: Bool = false, planDay: Int? = nil, now: Date = Date()) {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: now)
         func day(_ daysAgo: Int) -> Date {
             calendar.date(byAdding: .day, value: -daysAgo, to: today) ?? today
         }
+
+        let quitDaysAgo = planDay.map { $0 - 1 } ?? 64
 
         let habit = Habit(
                 form: .pouch,
@@ -28,7 +31,7 @@ enum ScreenshotData {
                 costPerUnit: 0.45,
                 nicotineMgPerUnit: ConsumptionUnit.pouch.defaultNicotineMg,
                 currencyCode: "USD",
-                quitStartedAt: day(64),
+                quitStartedAt: day(quitDaysAgo),
                 reasons: [
                     "So I can climb stairs without stopping",
                     "To save money",
@@ -41,13 +44,16 @@ enum ScreenshotData {
             habit.lastCelebratedThrough = day(celebrateDays)
         }
         // A plan finished a while ago, so Plan shows the weekly look back.
-        habit.planStartedAt = day(64)
+        habit.planStartedAt = day(quitDaysAgo)
         habit.expectedTriggers = [CravingTrigger.phone, .coffee, .afterMeal].map(\.rawValue)
         habit.savePlanIfNeeded()
-        habit.planStepsDone = habit.planSteps.map(\.id)
+        habit.planStepsDone = habit.planSteps.filter { $0.day < planDay ?? .max }.map(\.id)
         context.insert(habit)
         context.insert(CopingPlan(trigger: CravingTrigger.phone.rawValue, action: String(localized: "Chew gum")))
         context.insert(CopingPlan(trigger: CravingTrigger.afterMeal.rawValue, action: String(localized: "Take a short walk")))
+
+        // Someone a few days in has no slips or old cravings to show.
+        guard planDay == nil else { return }
 
         // 65 days tracked, two used, so the hero reads 63 and the next milestone is 90.
         context.insert(DayRecord(day: day(41), intensity: .fewPuffs))

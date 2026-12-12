@@ -19,7 +19,101 @@ them. "Zyn" is a trademark and stays out of every field. "dip" and "chew" were d
 2026-10-25: the app doesn't support those products, and keywords for things an app doesn't do
 can be rejected under guideline 2.3.7.
 
-## What's New in 1.2 (draft for Zain to approve)
+## What's New in 1.3 (draft for Zain to approve)
+
+Limit 4000. Heads-ups and everything past day 3 of the plan are part of the unlock, so the text says so.
+
+**English**
+
+NicFree has a whole new look, and a lot more to help when a craving hits.
+• Three simple tabs: Today, Plan and Progress. The craving button is on all of them.
+• New ways to ride out a craving: breathe, squeeze, use your own plan, or turn the pipes to water your sprout
+• The plan now runs to day 90, with short missions that get lighter as you go. The first three days are free.
+• Progress puts your milestones, calendar and triggers in one place
+• Pick something to save for and watch the money add up
+• Your craving timer shows on the Lock Screen
+• An evening note, if you feel like it
+• With the unlock: a heads-up before the time of day that's usually toughest
+• Export your history any time
+
+Everything you've logged is still here.
+
+**Swedish**
+
+NicFree har fått ett helt nytt utseende, och mycket mer som hjälper när suget kommer.
+• Tre enkla flikar: Idag, Plan och Framsteg. Knappen för sug finns på alla tre.
+• Nya sätt att stå emot ett sug: andas, kläm, följ din egen plan eller vrid rören och vattna din planta
+• Planen räcker nu till dag 90, med korta uppdrag som blir lättare med tiden. De tre första dagarna är gratis.
+• Framsteg samlar dina milstolpar, din kalender och det som väcker suget
+• Välj något att spara till och se pengarna växa
+• Timern för ditt sug syns på låsskärmen
+• En kvällsanteckning, om du känner för det
+• Med upplåsningen: en förvarning före den tid på dagen som brukar vara svårast
+• Exportera din historik när du vill
+
+Allt du har loggat finns kvar.
+
+**German**
+
+NicFree sieht ganz neu aus und hilft dir noch mehr, wenn das Verlangen kommt.
+• Drei einfache Tabs: Heute, Plan und Fortschritt. Der Knopf für Verlangen ist überall dabei.
+• Neue Wege, Verlangen durchzustehen: atmen, drücken, dein eigener Plan, oder Rohre drehen und dein Pflänzchen gießen
+• Der Plan geht jetzt bis Tag 90, mit kurzen Aufgaben, die nach und nach weniger werden. Die ersten drei Tage sind gratis.
+• Fortschritt zeigt Meilensteine, Kalender und Auslöser an einem Ort
+• Such dir etwas aus, wofür du sparst, und sieh zu, wie das Geld mehr wird
+• Dein Timer läuft auf dem Sperrbildschirm mit
+• Eine Abendnotiz, wenn dir danach ist
+• Mit dem Freischalten: eine Vorwarnung vor der Tageszeit, die meist am schwersten ist
+• Exportiere deinen Verlauf, wann du willst
+
+Alles, was du eingetragen hast, ist noch da.
+
+**Spanish**
+
+NicFree tiene un aspecto totalmente nuevo y mucho más para ayudarte cuando llega un antojo.
+• Tres pestañas sencillas: Hoy, Plan y Progreso. El botón de antojo está en todas.
+• Nuevas formas de superar un antojo: respira, aprieta, sigue tu propio plan o gira las tuberías para regar tu brote
+• El plan llega ahora hasta el día 90, con misiones cortas y cada vez más ligeras. Los tres primeros días son gratis.
+• Progreso reúne tus logros, tu calendario y lo que provoca tus antojos
+• Elige algo para lo que ahorrar y mira cómo crece el dinero
+• El tiempo de tu antojo se ve en la pantalla de bloqueo
+• Una nota de la noche, si te apetece
+• Con el desbloqueo: un aviso antes de la hora del día que suele ser más difícil
+• Exporta tu historial cuando quieras
+
+Todo lo que has registrado sigue aquí.
+
+**French**
+
+NicFree change complètement de look, avec bien plus d’aide quand une envie arrive.
+• Trois onglets simples : Aujourd’hui, Plan et Progrès. Le bouton d’envie est partout.
+• De nouvelles façons de laisser passer une envie : respire, serre, suis ton propre plan, ou tourne les tuyaux pour arroser ta pousse
+• Le plan va maintenant jusqu’au jour 90, avec des missions courtes et de plus en plus légères. Les trois premiers jours sont gratuits.
+• Progrès réunit tes étapes, ton calendrier et ce qui déclenche tes envies
+• Choisis quelque chose pour lequel économiser et regarde l’argent s’accumuler
+• Le minuteur de ton envie s’affiche sur l’écran verrouillé
+• Une note du soir, si le cœur t’en dit
+• Avec le déblocage : un petit rappel avant le moment de la journée souvent le plus dur
+• Exporte ton historique quand tu veux
+
+Tout ce que tu as noté est toujours là.
+
+**Arabic**
+
+شكل جديد بالكامل لـ NicFree، ومساعدة أكبر عندما تأتي الرغبة.
+• ثلاث علامات تبويب بسيطة: اليوم والخطة والتقدم، وزر الرغبة موجود فيها كلها
+• طرق جديدة لتجاوز الرغبة: تنفّس، أو اضغط بيديك، أو اتبع خطتك، أو أدِر الأنابيب لتسقي نبتتك
+• تمتد الخطة الآن حتى اليوم 90، بمهام قصيرة تخفّ مع الوقت. الأيام الثلاثة الأولى مجانية.
+• يجمع التقدم محطاتك وتقويمك ومحفزات رغباتك في مكان واحد
+• اختر شيئًا تدّخر من أجله وشاهد المال يزداد
+• يظهر مؤقت الرغبة على شاشة القفل
+• ملاحظة مسائية، إن أحببت
+• مع الشراء: تنبيه قبل أصعب وقت في يومك عادةً
+• صدّر سجلك متى شئت
+
+كل ما سجّلته ما زال هنا.
+
+## What's New in 1.2 (shipped)
 
 Limit 4000. Keep it short. Nothing here promises a result.
 

@@ -13,10 +13,12 @@ Read for store graphics, app preview videos, widget membership and debug launch 
   `testWalkForAppPreview`, then `tools/app-preview-edit.sh <raw.mov>` cuts
   `screenshots/preview/app-preview-iphone.mp4` (App Store, 15 to 30 s) and `teaser-6s.mp4`
   from `source/preview.html`. Cut points are seconds into the raw take, so a new take needs
-  them checked. Needs ffmpeg (Homebrew), a local tool only.
+  them checked; the walk prints a `MARK` line at each part. Needs ffmpeg (Homebrew), a local tool only.
 - DEBUG-only launch flags: `-freshStoreForUITests` (UI tests never see each other's data),
   `-simulateDamagedStore`, `-forceDarkForUITests`, `-seedScreenshotData`,
   `-unlockForScreenshots`, `-simulateAwayForUITests`, `-celebrateForUITests`,
   `-celebrateMilestoneForUITests`, `-thirstyForUITests` (the last three with
-  `-seedScreenshotData`), `-planDayForUITests N` (starts the plan N days in). Settings has
+  `-seedScreenshotData`), `-planDayForUITests N` (starts the plan N days in). For the store art: `-seedEarlyPlanForScreenshots`
+  (with `-seedScreenshotData`: day 4 of the plan) and `-fixedPuzzleForScreenshots` (the same pipe
+  board every time). Settings has
   DEBUG-only "Unlock everything" and celebration preview buttons.

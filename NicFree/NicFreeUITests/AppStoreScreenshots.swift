@@ -34,56 +34,84 @@ final class AppStoreScreenshots: XCTestCase {
         (inTabBar.exists ? inTabBar : app.buttons[name].firstMatch).tap()
     }
 
-    @MainActor
-    func testCaptureListingScreenshots() throws {
+    private func launch(_ extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
-            "-seedScreenshotData", "-unlockForScreenshots",
+            "-seedScreenshotData", "-unlockForScreenshots", "-fixedPuzzleForScreenshots",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
-        ]
+        ] + extra
         app.launch()
+        return app
+    }
 
-        // 1. Home: the free days, the sprout, the next milestone.
-        XCTAssertTrue(button(app, "craving").waitForExistence(timeout: 10))
+    /// Scrolls by an exact share of the screen and stops dead, so the shot never depends on momentum.
+    private func scroll(_ app: XCUIApplication, by share: CGFloat) {
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.78))
+        let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.78 - share))
+        from.press(forDuration: 0.05, thenDragTo: to, withVelocity: 350, thenHoldForDuration: 0.6)
+    }
+
+    /// The tiles to turn on the fixed puzzle, in the order the water runs.
+    private let pipes = ["Pipe 1, 1", "Pipe 1, 2", "Pipe 2, 2", "Pipe 2, 3", "Pipe 3, 3", "Pipe 3, 4", "Pipe 4, 4"]
+
+    @MainActor
+    func testCaptureListingScreenshots() throws {
+        var app = launch(["-eveningForUITests"])
+
+        // 1. Today: the free days, the sprout, the week, the day's mission.
+        XCTAssertTrue(app.buttons["craving"].firstMatch.waitForExistence(timeout: 10))
         sleep(1)
-        shot("01-home")
+        shot("01-today")
 
         // 2. A craving: breathing, the timer, their own reason.
-        button(app, "craving").tap()
+        app.buttons["craving"].firstMatch.tap()
         sleep(5)
         shot("02-craving")
-        button(app, "It passed").tap()
-        XCTAssertTrue(button(app, "Done").waitForExistence(timeout: 5))
-        button(app, "Done").tap()
-        if app.buttons["Not now"].waitForExistence(timeout: 5) { app.buttons["Not now"].tap() }
 
-        // 3. The milestone path.
-        XCTAssertTrue(button(app, "Log a slip").waitForExistence(timeout: 5))
-        openTab(app, "Path")
+        // 3. The pipe puzzle, most of the way there.
+        app.buttons["tool-water"].tap()
+        XCTAssertTrue(app.buttons[pipes[0]].waitForExistence(timeout: 5))
+        for pipe in pipes.prefix(5) { app.buttons[pipe].tap() }
         sleep(1)
-        // From the top, so the sprout card shows under the header.
-        app.swipeDown()
-        sleep(1)
-        shot("03-path")
+        shot("03-puzzle")
+        app.buttons["closeCraving"].tap()
 
-        // 4. Insights, unlocked.
-        openTab(app, "Insights")
-        sleep(2)
-        shot("04-insights")
-
-        // 5. History, unlocked: the year grid and the total over time.
-        openTab(app, "History")
-        sleep(2)
-        shot("05-history")
-
-        // 6. A slip, without shame: every free day already had is still there.
-        openTab(app, "Home")
+        // 4. Progress, from the top: milestones and the calendar.
         XCTAssertTrue(button(app, "Log a slip").waitForExistence(timeout: 5))
+        openTab(app, "Progress")
+        XCTAssertTrue(app.buttons["allMilestones"].waitForExistence(timeout: 5))
+        sleep(2)
+        shot("04-progress")
+
+        // 5. What sets the cravings off. On iPad it's already on the first screen.
+        if UIDevice.current.userInterfaceIdiom == .phone { scroll(app, by: 0.52) }
+        sleep(1)
+        shot("05-triggers")
+        if UIDevice.current.userInterfaceIdiom == .phone { app.swipeDown() }
+
+        // 6. Every milestone.
+        app.buttons["allMilestones"].tap()
+        sleep(2)
+        shot("06-path")
+
+        // 7. A slip, without shame: every free day already had is still there.
+        openTab(app, "Today")
+        XCTAssertTrue(button(app, "Log a slip").waitForExistence(timeout: 5))
+        sleep(1)
         button(app, "Log a slip").tap()
         button(app, "Just a little").tap()
         button(app, "Save").tap()
         XCTAssertTrue(app.staticTexts["Every free day you’ve already had is still there."].waitForExistence(timeout: 3))
-        shot("06-slip-unchanged")
+        sleep(1)
+        shot("07-slip")
+
+        // 8. The plan, a few days in.
+        app.terminate()
+        app = launch(["-seedEarlyPlanForScreenshots"])
+        XCTAssertTrue(app.buttons["craving"].firstMatch.waitForExistence(timeout: 10))
+        openTab(app, "Plan")
+        sleep(2)
+        shot("08-plan")
     }
 
     /// Captures each tab in one language, for checking a translation's layout by eye. Tabs are
@@ -156,40 +184,62 @@ final class AppStoreScreenshots: XCTestCase {
         shot("\(tag)-6b-settings")
     }
 
-    /// Walks the app at a watchable pace while `tools/app-preview.sh` records the screen:
-    /// a milestone celebration, Home, a craving ridden out, then a slip that keeps every
-    /// free day. Skipped unless PREVIEW is set.
+    /// Walks the app at a watchable pace while `tools/app-preview.sh` records the screen: the
+    /// plan, Today, a craving ridden out with breathing and the puzzle, Progress, then a slip
+    /// that keeps every free day. Prints when each part starts, which is where to cut.
+    /// Skipped unless PREVIEW is set.
     @MainActor
     func testWalkForAppPreview() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["PREVIEW"] == "1", "Run through tools/app-preview.sh")
-        let app = XCUIApplication()
-        app.launchArguments = [
-            "-seedScreenshotData", "-celebrateMilestoneForUITests", "-unlockForScreenshots",
-            "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
-        ]
-        app.launch()
+        func mark(_ name: String) { print("MARK \(name) \(Date().timeIntervalSince1970)") }
 
-        XCTAssertTrue(app.staticTexts["Two months free!"].waitForExistence(timeout: 10))
-        sleep(4)
-        button(app, "Yay!").tap()
-
-        XCTAssertTrue(button(app, "craving").waitForExistence(timeout: 5))
+        var app = launch(["-seedEarlyPlanForScreenshots"])
+        XCTAssertTrue(app.buttons["craving"].firstMatch.waitForExistence(timeout: 10))
+        openTab(app, "Plan")
+        sleep(1)
+        mark("plan")
+        sleep(1)
+        scroll(app, by: 0.35)
         sleep(2)
-        button(app, "craving").tap()
-        sleep(7)
+        app.terminate()
+
+        app = launch(["-eveningForUITests"])
+        XCTAssertTrue(app.buttons["craving"].firstMatch.waitForExistence(timeout: 10))
+        sleep(1)
+        mark("today")
+        sleep(4)
+
+        mark("craving")
+        app.buttons["craving"].firstMatch.tap()
+        sleep(6)
+        mark("puzzle")
+        app.buttons["tool-water"].tap()
+        for pipe in pipes { app.buttons[pipe].tap() }
+        mark("solved")
+        sleep(3)
         button(app, "It passed").tap()
         XCTAssertTrue(button(app, "Done").waitForExistence(timeout: 5))
-        sleep(2)
+        sleep(1)
         button(app, "Done").tap()
-        if app.buttons["Not now"].waitForExistence(timeout: 5) { app.buttons["Not now"].tap() }
+        if app.buttons["Not now"].waitForExistence(timeout: 4) { app.buttons["Not now"].tap() }
 
         XCTAssertTrue(button(app, "Log a slip").waitForExistence(timeout: 5))
+        openTab(app, "Progress")
+        sleep(1)
+        mark("progress")
+        sleep(1)
+        scroll(app, by: 0.52)
+        sleep(2)
+
+        openTab(app, "Today")
         sleep(1)
         button(app, "Log a slip").tap()
         sleep(1)
+        mark("slip")
         button(app, "Just a little").tap()
         button(app, "Save").tap()
         XCTAssertTrue(app.staticTexts["Every free day you’ve already had is still there."].waitForExistence(timeout: 3))
+        mark("saved")
         sleep(4)
     }
 }
