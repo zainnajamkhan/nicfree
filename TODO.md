@@ -11,7 +11,7 @@ Zain: everything ships as 1.3 (2026-12-12), not 1.2.1. DRAFT 2026-12-11: Zain to
 - [x] Zain decides whether the growth code ships in 1.2.1: yes, release everything (2026-12-11)
 - [x] Version 1.3 build 8 (app and widget; 1.2 shipped the widget as 1.1.1); Release archive builds clean
 - [ ] Zain picks name, subtitle and keywords (`docs/aso.md`)
-- [ ] es-MX name drops "Zyn"
+- [x] es-MX name drops "Zyn" (seen in App Store Connect 2026-12-13: `NicFree: Deja vape y bolsitas`)
 - [ ] Description and promo text checked against the chosen name and subtitle
 - [ ] Zain uploads and submits; tag `v1.3-build8`
 
@@ -31,7 +31,9 @@ Redesign, added 2026-12-12 (Zain: "everything needs to go out in the next releas
   - Made 2026-12-12 on `feature/store-art-1.3`, for Zain to approve: 9 iPhone and 9 iPad frames, a 24.5 s preview, a 6 s teaser, What's New in six languages (`docs/LISTING.md`).
 - Tests 2026-12-12: 102 unit pass. UI pass, with 2 tests rerun after another run on the same simulator killed them. Purchase test not run. Largest text, dark, Arabic and iPad still to look over.
 - 2026-12-13: unlock price raised $9.99 -> $19.99 in App Store Connect (live immediately). Build 8 archived from `feature/store-art-1.3` and uploaded. 1.3 draft created with build 8, What's New in all store languages, new iPhone screenshots + preview and iPad screenshots. NOT submitted; release is set to "automatically release". Tag `v1.3-build8` on submit.
-- Check before submitting: screenshot 1 says "Quit Zyn" (trademark); promo text and description are still the 1.2 ones.
+- Check before submitting: screenshot 1 says "Quit Zyn" (trademark), left as it is for now (Zain, 2026-12-13).
+- 2026-12-13: promo text and description rewritten for 1.3 and saved in the draft, all seven store languages (`docs/LISTING.md`). Keywords, name and subtitle are still the 1.2 ones, waiting on Zain's pick.
+- Also still 1.2: the App Review notes and the purchase description ("Insights and your full history"), which miss the 90-day plan and heads-ups.
 
 ## Release 1.1.2 blockers
 Can't ship anymore: 1.2 is live and the store only accepts a higher version. Items moved to 1.2.1 above. Only Zain discards these.
