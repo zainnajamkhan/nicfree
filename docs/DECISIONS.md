@@ -384,3 +384,8 @@ habit is saved when it closes either way. After a slip it stays indefensible.
 
 **Paid acquisition is closed.** Sunnyside and Reframe can outbid any keyword indefinitely.
 The channels are organic long tail search and genuine community participation over months.
+
+## 2026-12-13: unlock price is $19.99
+
+Zain raised the one-time unlock from $9.99 to $19.99 (US), other storefronts auto-equalised. It
+replaces the earlier $9.99 recommendation.

@@ -223,7 +223,7 @@ about nicotine withdrawal, talk to a doctor or pharmacist.
 | Type | | Non-consumable |
 | Reference name | 64 | NicFree Unlock |
 | Product ID | | `nicfree.unlock` (must match `PurchaseStore.unlockID`) |
-| Price | | $9.99 (US), other storefronts auto-equalised |
+| Price | | $19.99 (US), other storefronts auto-equalised |
 | Display name | 30 | Unlock NicFree (14) |
 | Description | 45 | Insights and your full history, for good. (41) |
 | Review screenshot | | The paywall: History tab → Unlock, on the 6.9" simulator |
