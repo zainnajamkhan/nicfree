@@ -1,26 +1,19 @@
-# App Store listing (draft for Zain to approve)
+# App Store listing
 
-Character counts checked against Apple's limits on 2026-10-22. Subtitle and keywords revised
-2026-10-26 from App Store autocomplete and top-10 competition data
-(`~/Desktop/Non-Work/app-keyword-research/nicfree_results.csv`). Combinations they cover:
-vape tracker, quit vaping tracker, quit vape free, quit vaping counter, quit nicotine,
-smoking tracker, cigarette counter, puff log. Apple suppresses autocomplete for "nicotine",
-so its demand can't be read from suggestions; "quit nicotine" has 5 weak apps in its top 10.
+This is what App Store Connect holds for 1.3 (saved 2026-12-13, not submitted yet). 1.2 stays live
+with the old name until 1.3 is released. Why these words: `docs/aso.md`.
 
 | Field | Limit | Draft | Count |
 |---|---|---|---|
-| Name | 30 | NicFree: Quit Vape & Pouches | 28 |
-| Subtitle | 30 | Nicotine Pouch & Vape Tracker | 29 |
-| Keywords | 100 | `snus,vape,smoking,cigarette,cessation,counter,stop,free,craving,habit,sober,puff,withdrawal,tobacco` | 99 |
+| Name | 30 | NicFree: Quit Nicotine Pouches | 30 |
+| Subtitle | 30 | Vape & smoke free day tracker | 29 |
+| Keywords | 100 | `vaping,snus,smoking,cigarette,tobacco,counter,craving,withdrawal,habit,sober,puff,stop,money,saved` | 98 |
 | Promotional text | 170 | New: a 90-day plan, more ways to ride out a craving, and something to save for. A slip never wipes out your finished free days. One purchase, no subscription. | 158 |
 
 Apple indexes the name, subtitle and keywords together, so no word appears twice across
 them. "Zyn" is a trademark and stays out of every field. "dip" and "chew" were dropped on
 2026-10-25: the app doesn't support those products, and keywords for things an app doesn't do
 can be rejected under guideline 2.3.7.
-
-Name, subtitle and keywords above are what App Store Connect holds (read 2026-12-13).
-The proposed replacements are in `docs/aso.md`.
 
 ## What's New in 1.3 (draft for Zain to approve)
 
@@ -227,15 +220,20 @@ NicFree is not a medical device and does not give medical advice. If you are wor
 | Product ID | | `nicfree.unlock` (must match `PurchaseStore.unlockID`) |
 | Price | | $19.99 (US), other storefronts auto-equalised |
 | Display name | 30 | Unlock NicFree (14) |
-| Description | 45 | Insights and your full history, for good. (41) |
+| Description | 45 | 90-day plan, heads-ups, insights and history. (45). Draft: needs its own "Add for Review"; "Insights and your full history, for good." stays live until approved |
 | Review screenshot | | The paywall: History tab → Unlock, on the 6.9" simulator |
 
 ## App Review notes
 
-No account or sign-in. The free app is fully usable. The one purchase (`nicfree.unlock`)
-unlocks Insights and full History; both tabs show an Unlock button, and the paywall has
-Restore purchase. NicFree helps people stop using nicotine. It does not sell or promote
-nicotine products, and it gives no medical advice.
+No account or sign-in. The free app is fully usable: the free day count, craving tools, milestones, savings goal and the first three days of the plan.
+
+The one purchase (nicfree.unlock) unlocks the rest of the 90-day plan, a heads-up notification before the time of day cravings usually come, what sets cravings off, and the full history. To reach it: the Progress tab, "See what unlocks" at the bottom, or Settings, "Unlock NicFree". It's also shown once after onboarding, with "Not now". The paywall and Settings both have Restore purchase.
+
+The craving timer uses a Live Activity, so it shows on the Lock Screen while a craving session is running.
+
+The app behaves the same in every region and language. It has no server, no remote configuration and no account. Debug tools are compiled out of Release builds.
+
+NicFree helps people stop using nicotine. It does not sell or promote nicotine products, and it gives no medical advice.
 
 ## Still needed from Zain
 
@@ -250,15 +248,15 @@ nicotine products, and it gives no medical advice.
 The app ships in Swedish, German, Spanish, French and Arabic from 1.1.1. Each App Store
 localization below needs the same screenshots for now (English captions over the English
 app is acceptable; localized captions are a later pass). Counts checked; no word repeats
-across a locale's name, subtitle and keywords. "Zyn" appears in names only, never in keywords.
+across a locale's name, subtitle and keywords. "Zyn" is in none of these fields (names and subtitles read from App Store Connect 2026-12-13).
 
 | Locale | Name (30) | Subtitle (30) | Keywords (100) |
 |---|---|---|---|
-| Swedish | NicFree: Sluta snusa & vejpa | Zyn, vitt snus & nikotinpåsar | `nikotin,påse,vape,röka,cigarett,sug,räknare,fri,abstinens,nikotinfri,dagar,snusfri,e-cigg,portion` |
-| German | NicFree: Zyn & Vape aufhören | Nikotinbeutel & Snus Tracker | `rauchfrei,nikotin,dampfen,e-zigarette,rauchen,verlangen,zähler,entzug,frei,beutel,pouch,stopp,tage` |
-| Spanish (Mexico) | NicFree: Deja el Vape y Zyn | Bolsitas de nicotina y vapeo | `vapear,dejar,fumar,bolsas,cigarro,tabaco,antojo,contador,snus,pod,libre,adicción,días,sin` |
-| Spanish (Spain) | NicFree: Deja el vapeo y Zyn | Bolsas de nicotina y vapers | `vapear,dejar,fumar,bolsitas,cigarrillo,tabaco,ansiedad,contador,snus,pod,libre,adicción,días` |
-| French (France, also Canada) | NicFree: Arrêter Zyn et Vape | Sachets de nicotine & puff | `vapoter,cigarette,tabac,sachet,snus,envie,compteur,sevrage,fumer,libre,jours,arrêt,pouch` |
+| Swedish | NicFree: Sluta snusa & vejpa | Vitt snus & nikotinpåsar | `nikotin,påse,vape,röka,cigarett,sug,räknare,fri,abstinens,nikotinfri,dagar,snusfri,e-cigg,portion` |
+| German | NicFree: Snus & Vape aufhören | Nikotinbeutel & Snus Tracker | `rauchfrei,nikotin,dampfen,e-zigarette,rauchen,verlangen,zähler,entzug,frei,beutel,pouch,stopp,tage` |
+| Spanish (Mexico) | NicFree: Deja vape y bolsitas | Registro de nicotina y vapeo | `vapear,dejar,fumar,cigarro,tabaco,antojo,contador,abstinencia,ahorro,libre,días,hábito,adicción,pod` |
+| Spanish (Spain) | NicFree: Deja vapeo y bolsas | Registro de nicotina y vapeo | `vapear,dejar,fumar,bolsitas,cigarrillo,tabaco,ansiedad,contador,snus,pod,libre,adicción,días` |
+| French (France, also Canada) | NicFree: Stop vape & sachets | Sachets de nicotine & puff | `vapoter,cigarette,tabac,sachet,snus,envie,compteur,sevrage,fumer,libre,jours,arrêt,pouch` |
 | Arabic | NicFree: الإقلاع عن الفيب | أكياس النيكوتين والسجائر | `تدخين,نيكوتين,ترك,اقلاع,رغبة,عداد,سنوس,سحبة,فيبات,بدون,أيام,إدمان,سيجارة` |
 
 ### Promotional text (170)

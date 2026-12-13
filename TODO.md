@@ -10,9 +10,9 @@ Growth work (review gating, share message, ASO and monetization drafts) on `feat
 Zain: everything ships as 1.3 (2026-12-12), not 1.2.1. DRAFT 2026-12-11: Zain to confirm, edit or discard each. Replaces 1.1.2, which the store won't accept now that 1.2 is live. On `release/1.2.1`, cut from `feature/growth` (shipped 1.2 plus the growth work).
 - [x] Zain decides whether the growth code ships in 1.2.1: yes, release everything (2026-12-11)
 - [x] Version 1.3 build 8 (app and widget; 1.2 shipped the widget as 1.1.1); Release archive builds clean
-- [ ] Zain picks name, subtitle and keywords (`docs/aso.md`)
+- [x] Zain picks name, subtitle and keywords: the `docs/aso.md` proposal, saved in the 1.3 draft (2026-12-13)
 - [x] es-MX name drops "Zyn" (seen in App Store Connect 2026-12-13: `NicFree: Deja vape y bolsitas`)
-- [ ] Description and promo text checked against the chosen name and subtitle
+- [x] Description and promo text checked against the chosen name and subtitle (2026-12-13)
 - [ ] Zain uploads and submits; tag `v1.3-build8`
 
 Redesign, added 2026-12-12 (Zain: "everything needs to go out in the next release"). On `feature/redesign`. Design: https://claude.ai/artifact/EBReRg6CxBtKFJGxp7HeSt
@@ -32,8 +32,8 @@ Redesign, added 2026-12-12 (Zain: "everything needs to go out in the next releas
 - Tests 2026-12-12: 102 unit pass. UI pass, with 2 tests rerun after another run on the same simulator killed them. Purchase test not run. Largest text, dark, Arabic and iPad still to look over.
 - 2026-12-13: unlock price raised $9.99 -> $19.99 in App Store Connect (live immediately). Build 8 archived from `feature/store-art-1.3` and uploaded. 1.3 draft created with build 8, What's New in all store languages, new iPhone screenshots + preview and iPad screenshots. NOT submitted; release is set to "automatically release". Tag `v1.3-build8` on submit.
 - Check before submitting: screenshot 1 says "Quit Zyn" (trademark), left as it is for now (Zain, 2026-12-13).
-- 2026-12-13: promo text and description rewritten for 1.3 and saved in the draft, all seven store languages (`docs/LISTING.md`). Keywords, name and subtitle are still the 1.2 ones, waiting on Zain's pick.
-- Also still 1.2: the App Review notes and the purchase description ("Insights and your full history"), which miss the 90-day plan and heads-ups.
+- 2026-12-13: promo text and description rewritten for 1.3 and saved in the draft, all seven store languages (`docs/LISTING.md`). New English name, subtitle and keywords, es-MX keywords and App Review notes saved too.
+- The purchase (NicFree Unlock) has a new description saved as "Prepare for Submission". It needs its own "Add for Review" on the In-App Purchases page when 1.3 is submitted.
 
 ## Release 1.1.2 blockers
 Can't ship anymore: 1.2 is live and the store only accepts a higher version. Items moved to 1.2.1 above. Only Zain discards these.

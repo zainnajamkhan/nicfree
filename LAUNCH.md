@@ -117,7 +117,7 @@ Weekdays are about 2 hours, weekends 4 to 5.
 
 ## Listing (draft, finalised Sun Nov 1)
 
-- **Name:** NicFree: Quit Vape & Pouches
+- **Name:** NicFree: Quit Vape & Pouches (v1 to 1.2; changed for 1.3, see `docs/LISTING.md`)
 - **Keyword targets** (from the Oct 21 App Store check): "nicotine pouch" and "quit zyn"
   have no established app (the biggest real pouch app has 420 ratings). "vape tracker" is
   winnable. "quit vaping" and "quit smoking" are crowded, so don't lead with them.

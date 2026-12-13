@@ -1,4 +1,9 @@
-# ASO drafts, 2026-11-29 (for Zain to approve)
+# ASO drafts, 2026-11-29
+
+> **Decided 2026-12-13:** Zain picked the proposal at the bottom of this file. Its English name,
+> subtitle and keywords, plus the es-MX keywords below, are saved in the 1.3 draft. `docs/LISTING.md`
+> has the current fields; the en-US table below is history. Compare search impressions per day
+> two to four weeks after 1.3 is live.
 
 No `fastlane/metadata` in the repo, so the drafts live here. The live fields and their history
 are in `docs/LISTING.md`; once these are pasted into App Store Connect, move them there.
@@ -114,9 +119,9 @@ Almost every niche term sits at the floor, so no single phrase carries the listi
 non-trademark terms above the floor are **smoke free** (no field has `smoke` today) and
 **pouch tracker**. The current en-US keyword field repeats `vape` from the name.
 
-### 1.2.1 proposal (for Zain to pick)
+### Proposal (picked by Zain 2026-12-13, goes out with 1.3)
 
-Written for 1.1.2, which can't ship now that 1.2 is live. It goes out with 1.2.1 instead.
+First written for 1.1.2, which never shipped.
 
 | Field | Limit | Proposal | Count |
 |---|---|---|---|

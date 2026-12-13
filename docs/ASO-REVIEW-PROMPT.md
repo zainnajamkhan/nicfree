@@ -1,7 +1,8 @@
 # ASO review request: NicFree (current build, not the live App Store listing)
 
 > **Snapshot from before 1.2 shipped (Nov 2026).** Since then 1.2 (build 6) is live with the
-> guided plan, onboarding and craving shortcuts that this file lists as unreleased. Update the
+> guided plan, onboarding and craving shortcuts that this file lists as unreleased, and 1.3 changes
+> the name, subtitle, keywords, description and price (`docs/LISTING.md`). Update the
 > status sections before sending it to anyone.
 
 You are an experienced App Store Optimization consultant. Review the app below as it is **now**
