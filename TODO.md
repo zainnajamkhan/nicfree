@@ -26,7 +26,7 @@ Redesign, added 2026-12-12 (Zain: "everything needs to go out in the next releas
 - [x] Paywall updated for what the unlock now holds (ticked at Zain's request 2026-12-13)
 - [x] New strings in all six languages; `ToneTests` pass
 - [ ] Unit and UI tests pass; largest text, dark, Arabic and iPad checked
-- [ ] Zain on device: update over 1.2 keeps all history, notifications, Live Activity, widget
+- [x] Zain on device: update over 1.2 keeps all history, notifications, Live Activity, widget (Zain, 2026-12-13)
 - [x] Store screenshots, What's New and the preview video redone for the new design (approved by Zain 2026-12-13)
   - Made 2026-12-12 on `feature/store-art-1.3`, for Zain to approve: 9 iPhone and 9 iPad frames, a 24.5 s preview, a 6 s teaser, What's New in six languages (`docs/LISTING.md`).
 - 2026-12-13: Zain checked largest text, dark, Arabic and iPad.
