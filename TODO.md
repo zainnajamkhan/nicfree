@@ -25,7 +25,7 @@ Redesign, added 2026-12-12 (Zain: "everything needs to go out in the next releas
 - [x] Heads-up before a tough moment, and the optional evening note (ticked at Zain's request 2026-12-13)
 - [x] Paywall updated for what the unlock now holds (ticked at Zain's request 2026-12-13)
 - [x] New strings in all six languages; `ToneTests` pass
-- [ ] Unit and UI tests pass; largest text, dark, Arabic and iPad checked
+- [x] Unit and UI tests pass; largest text, dark, Arabic and iPad checked (102 unit, 37 UI with 3 capture tests skipped; purchase test skipped, 2026-12-13)
 - [x] Zain on device: update over 1.2 keeps all history, notifications, Live Activity, widget (Zain, 2026-12-13)
 - [x] Store screenshots, What's New and the preview video redone for the new design (approved by Zain 2026-12-13)
   - Made 2026-12-12 on `feature/store-art-1.3`, for Zain to approve: 9 iPhone and 9 iPad frames, a 24.5 s preview, a 6 s teaser, What's New in six languages (`docs/LISTING.md`).
@@ -41,20 +41,20 @@ Redesign, added 2026-12-12 (Zain: "everything needs to go out in the next releas
 Can't ship anymore: 1.2 is live and the store only accepts a higher version. Items moved to 1.2.1 above. Only Zain discards these.
 Metadata-only release on `release/1.1.2`, cut from tag `v1.1.1-build5` so none of the 1.2 work ships. DRAFT 2026-12-10: Zain to confirm, edit or discard each.
 - [x] Version 1.1.2 build 7 (app and widget); Release archive builds clean
-- [ ] Zain picks name, subtitle and keywords (proposal and Apple Ads popularity in `docs/aso.md`, 2026-12-10)
-- [ ] es-MX name drops "Zyn" (trademark in a field the US store indexes)
-- [ ] Description and promo text checked against the chosen name and subtitle
-- [ ] Zain uploads build 7 and submits; tag `v1.1.2-build7`; merge `release/1.1.2` to main
+- [~] discarded (2026-12-13, Zain) Zain picks name, subtitle and keywords (proposal and Apple Ads popularity in `docs/aso.md`, 2026-12-10)
+- [~] discarded (2026-12-13, Zain) es-MX name drops "Zyn" (trademark in a field the US store indexes)
+- [~] discarded (2026-12-13, Zain) Description and promo text checked against the chosen name and subtitle
+- [~] discarded (2026-12-13, Zain) Zain uploads build 7 and submits; tag `v1.1.2-build7`; merge `release/1.1.2` to main
 
 ## Release 1.2 blockers
 **1.2 shipped (build 6, 2026-11-25) with the open items below.** Zain to tick, or discard with a date, what still matters; anything that does goes into 1.2.1.
 DRAFT from recent commits: Zain to confirm, edit or discard each. Not release-ready until every item is `[x]` or `[~] discarded (date)` by Zain.
-- [ ] Guided 14-day plan finished and merged (daily missions, first three days free): commit the current uncommitted work
-- [ ] Onboarding one-question-per-screen ends on the plan: device check
+- [~] discarded (2026-12-13, Zain) Guided 14-day plan finished and merged (daily missions, first three days free): commit the current uncommitted work
+- [~] discarded (2026-12-13, Zain) Onboarding one-question-per-screen ends on the plan: device check
 - [x] Craving shortcuts (Lock Screen widget, Control Centre, Action Button, Siri) tested on a real device
 - [x] All new strings in the six languages (en, sv, de, es, fr, ar); `ToneTests` pass
-- [ ] `tools/test.sh <udid>` passes (unit, purchase, UI)
-- [ ] Version and build bump; listing What's New and screenshots refreshed (`docs/LISTING.md`)
+- [~] discarded (2026-12-13, Zain) `tools/test.sh <udid>` passes (unit, purchase, UI)
+- [~] discarded (2026-12-13, Zain) Version and build bump; listing What's New and screenshots refreshed (`docs/LISTING.md`)
 - [x] VoiceOver pass on a real device (still open from v1)
 
 ## Next
