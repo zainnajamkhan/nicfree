@@ -4,7 +4,7 @@ An iPhone and iPad app for quitting vaping and nicotine pouches. It counts your 
 in total, not as a streak, so a slip never wipes them out.
 
 - No account, no tracking, nothing leaves the device
-- Free core app, one $19.99 purchase for Insights and full History, no subscription
+- Free core app, one $19.99 purchase for the 90-day plan, heads-ups, insights and full history, no subscription
 - SwiftUI, SwiftData and StoreKit 2. Apple frameworks only
 
 Support and privacy: https://zainnajamkhan.github.io/nicfree-site/

@@ -6,7 +6,7 @@ What each path through the app does, and what it writes.
 
 A launch screen (the sprout on the app's ground colour, from `NicFree-Info.plist`), then
 `RootView`, which reads `@Query private var habits: [Habit]`. Empty means onboarding,
-otherwise the four tabs: Home, Path, History, Insights. There is no separate "has onboarded"
+otherwise the three tabs: Today, Plan, Progress, with the craving button on all of them. There is no separate "has onboarded"
 flag, so nothing can drift out of sync with the data.
 
 If the store could not be opened, the app runs on a temporary in-memory store and says so:
@@ -144,21 +144,24 @@ factual with no exclamation marks: "A week free."
 There is deliberately no "you have not logged today" reminder. Nothing is required, so
 there is no check in to miss, and a guilt prompt would contradict the entire product.
 
-The one exception is opt in: an **evening check-in** in Settings, off by default, at a time
+The one exception is opt in: an **evening note** reminder in Settings, off by default, at a time
 the user picks. Its words are "How did today go? Nothing to do if it was a free day."
 
-## Path, Insights, Paywall, Settings
+## Progress, Paywall, Settings
 
-- **Path** — the milestone trail, scrolled to the next one. Free.
-- **Insights** — cravings, top triggers, hardest hour, weekly chart. Behind the unlock.
-- **Paywall** — one non-consumable, `nicfree.unlock`, with Restore purchase.
-- **Settings** — reasons, quit date, weekly spend, notifications, support and privacy links,
-  and in debug builds only, "Unlock everything".
-## Locked History and Insights
+- **Progress** — milestones (opens the Path trail), the savings goal and the log, all free. The
+  calendar and the insight cards (triggers, hours, how long cravings last) are behind the unlock.
+- **Paywall** — one non-consumable, `nicfree.unlock`, with Restore purchase. It unlocks the rest of
+  the 90-day plan, heads-ups, insights and full history.
+- **Settings** — a plain list: my quit, reminders (morning mission, before a tough moment, evening
+  note, milestones), language, widgets and shortcuts, unlock and restore, export, support and privacy.
+  Debug builds add "Unlock everything".
 
-Before the unlock, History shows `LockedHistoryPreview` above the free last-7-days list, and
-Insights shows `LockedInsightsPreview`: crisp examples tagged "Example", nothing blurred, nothing
-read from the store. A pinned "See what unlocks" button (`UnlockBar`) opens the paywall.
+## Locked history and insights
+
+Before the unlock, the log shows only the last 7 days, and Progress shows `LockedHistoryPreview` and
+`LockedInsightsPreview`: crisp examples tagged "Example", nothing blurred, nothing
+read from the store. "See what unlocks" opens the paywall (pinned as `UnlockBar` in the log).
 
 ## Guided plan
 

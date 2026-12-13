@@ -221,7 +221,7 @@ NicFree is not a medical device and does not give medical advice. If you are wor
 | Price | | $19.99 (US), other storefronts auto-equalised |
 | Display name | 30 | Unlock NicFree (14) |
 | Description | 45 | 90-day plan, heads-ups, insights and history. (45). Draft: needs its own "Add for Review"; "Insights and your full history, for good." stays live until approved |
-| Review screenshot | | The paywall: History tab → Unlock, on the 6.9" simulator |
+| Review screenshot | | `screenshots/iap-review-paywall.png`: the 1.3 paywall at $19.99 (Progress tab, "See what unlocks"), uploaded 2026-12-13 |
 
 ## App Review notes
 

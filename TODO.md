@@ -33,6 +33,7 @@ Redesign, added 2026-12-12 (Zain: "everything needs to go out in the next releas
 - 2026-12-13: unlock price raised $9.99 -> $19.99 in App Store Connect (live immediately). Build 8 archived from `feature/store-art-1.3` and uploaded. 1.3 draft created with build 8, What's New in all store languages, new iPhone screenshots + preview and iPad screenshots. NOT submitted; release is set to "automatically release". Tag `v1.3-build8` on submit.
 - Check before submitting: screenshot 1 says "Quit Zyn" (trademark), left as it is for now (Zain, 2026-12-13).
 - 2026-12-13: promo text and description rewritten for 1.3 and saved in the draft, all seven store languages (`docs/LISTING.md`). New English name, subtitle and keywords, es-MX keywords and App Review notes saved too.
+- 2026-12-13: purchase review screenshot replaced with the 1.3 paywall at $19.99. Support and privacy pages updated in `site/`, not published to `nicfree-site` yet. The unused "24-Hour Quit Challenge" event (Nov 19) is still a draft in App Store Connect.
 - The purchase (NicFree Unlock) has a new description saved as "Prepare for Submission". It needs its own "Add for Review" on the In-App Purchases page when 1.3 is submitted.
 
 ## Release 1.1.2 blockers

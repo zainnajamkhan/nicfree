@@ -2,7 +2,7 @@
 
 ## Where it stands
 
-NicFree already has a paid tier: **one non-consumable, `nicfree.unlock`, $9.99 US**, on StoreKit 2.
+NicFree already has a paid tier: **one non-consumable, `nicfree.unlock`, $19.99 US** ($9.99 until 2026-12-13), on StoreKit 2.
 Product rule 8 is "no subscription", and the listing sells that ("One purchase. No subscription,
 ever."), so a subscription isn't on the table here. It would break the rule and the positioning.
 
@@ -68,7 +68,7 @@ It's already wired, and nothing structural needs to change:
 
   Not recommended now. Two prices for a product with 13 installs splits a tiny funnel, and
   "one purchase" is the line that sells it.
-- **Price:** leave $9.99 until there are enough paywall views to test against.
+- **Price:** (superseded 2026-12-13, now $19.99) leave $9.99 until there are enough paywall views to test against.
   If one test is worth running, it's a launch-week introductory price through App Store Connect
   (no code). Price changes don't need a build.
 
