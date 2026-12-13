@@ -30,6 +30,8 @@ Redesign, added 2026-12-12 (Zain: "everything needs to go out in the next releas
 - [ ] Store screenshots, What's New and the preview video redone for the new design
   - Made 2026-12-12 on `feature/store-art-1.3`, for Zain to approve: 9 iPhone and 9 iPad frames, a 24.5 s preview, a 6 s teaser, What's New in six languages (`docs/LISTING.md`).
 - Tests 2026-12-12: 102 unit pass. UI pass, with 2 tests rerun after another run on the same simulator killed them. Purchase test not run. Largest text, dark, Arabic and iPad still to look over.
+- 2026-12-13: unlock price raised $9.99 -> $19.99 in App Store Connect (live immediately). Build 8 archived from `feature/store-art-1.3` and uploaded. 1.3 draft created with build 8, What's New in all store languages, new iPhone screenshots + preview and iPad screenshots. NOT submitted; release is set to "automatically release". Tag `v1.3-build8` on submit.
+- Check before submitting: screenshot 1 says "Quit Zyn" (trademark); promo text and description are still the 1.2 ones.
 
 ## Release 1.1.2 blockers
 Can't ship anymore: 1.2 is live and the store only accepts a higher version. Items moved to 1.2.1 above. Only Zain discards these.
