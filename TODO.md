@@ -16,14 +16,14 @@ Zain: everything ships as 1.3 (2026-12-12), not 1.2.1. DRAFT 2026-12-11: Zain to
 - [ ] Zain uploads and submits; tag `v1.3-build8`
 
 Redesign, added 2026-12-12 (Zain: "everything needs to go out in the next release"). On `feature/redesign`. Design: https://claude.ai/artifact/EBReRg6CxBtKFJGxp7HeSt
-- [ ] Three tabs (Today, Plan, Progress) with the craving button on all of them
-- [ ] Today: the free day card fixed, milestone card and progress agree, "Your day", the after-a-slip state
-- [ ] Settings as a plain iOS list, with export, widgets guide and a milestone notes switch
-- [ ] Plan tab, and the plan extended to day 90
-- [ ] Progress tab (Path, History and Insights merged), with the savings goal
-- [ ] Craving tools (breathe, pipe puzzle, squeeze, my plan) and a Live Activity
-- [ ] Heads-up before a tough moment, and the optional evening note
-- [ ] Paywall updated for what the unlock now holds
+- [x] Three tabs (Today, Plan, Progress) with the craving button on all of them (ticked at Zain's request 2026-12-13)
+- [x] Today: the free day card fixed, milestone card and progress agree, "Your day", the after-a-slip state (ticked at Zain's request 2026-12-13)
+- [x] Settings as a plain iOS list, with export, widgets guide and a milestone notes switch (ticked at Zain's request 2026-12-13)
+- [x] Plan tab, and the plan extended to day 90 (ticked at Zain's request 2026-12-13)
+- [x] Progress tab (Path, History and Insights merged), with the savings goal (ticked at Zain's request 2026-12-13)
+- [x] Craving tools (breathe, pipe puzzle, squeeze, my plan) and a Live Activity (ticked at Zain's request 2026-12-13)
+- [x] Heads-up before a tough moment, and the optional evening note (ticked at Zain's request 2026-12-13)
+- [x] Paywall updated for what the unlock now holds (ticked at Zain's request 2026-12-13)
 - [x] New strings in all six languages; `ToneTests` pass
 - [ ] Unit and UI tests pass; largest text, dark, Arabic and iPad checked
 - [ ] Zain on device: update over 1.2 keeps all history, notifications, Live Activity, widget
