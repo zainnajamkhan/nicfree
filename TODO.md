@@ -13,7 +13,7 @@ Zain: everything ships as 1.3 (2026-12-12), not 1.2.1. DRAFT 2026-12-11: Zain to
 - [x] Zain picks name, subtitle and keywords: the `docs/aso.md` proposal, saved in the 1.3 draft (2026-12-13)
 - [x] es-MX name drops "Zyn" (seen in App Store Connect 2026-12-13: `NicFree: Deja vape y bolsitas`)
 - [x] Description and promo text checked against the chosen name and subtitle (2026-12-13)
-- [ ] Zain uploads and submits; tag `v1.3-build8`
+- [x] Zain uploads and submits; tag `v1.3-build8` (submitted 2026-12-13 with NicFree Unlock, manual release)
 
 Redesign, added 2026-12-12 (Zain: "everything needs to go out in the next release"). On `feature/redesign`. Design: https://claude.ai/artifact/EBReRg6CxBtKFJGxp7HeSt
 - [x] Three tabs (Today, Plan, Progress) with the craving button on all of them (ticked at Zain's request 2026-12-13)
@@ -35,6 +35,7 @@ Redesign, added 2026-12-12 (Zain: "everything needs to go out in the next releas
 - Check before submitting: screenshot 1 says "Quit Zyn" (trademark), left as it is for now (Zain, 2026-12-13).
 - 2026-12-13: promo text and description rewritten for 1.3 and saved in the draft, all seven store languages (`docs/LISTING.md`). New English name, subtitle and keywords, es-MX keywords and App Review notes saved too.
 - 2026-12-13: purchase review screenshot replaced with the 1.3 paywall at $19.99. Support and privacy pages updated and published to `nicfree-site`. The unused "24-Hour Quit Challenge" event (Nov 19) is still a draft in App Store Connect.
+- 2026-12-13: 1.3 (8) and NicFree Unlock submitted, waiting for review. **After approval: press Release in App Store Connect.** `release-check.sh` shows DRIFT until 1.3 is live.
 - The purchase (NicFree Unlock) has a new description saved as "Prepare for Submission". It needs its own "Add for Review" on the In-App Purchases page when 1.3 is submitted.
 
 ## Release 1.1.2 blockers
