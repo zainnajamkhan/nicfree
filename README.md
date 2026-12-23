@@ -1,4 +1,8 @@
+<a href="https://apps.apple.com/app/id6826886983"><img src=".github/assets/header.png" width="100%" alt="NicFree: quit vapes and pouches"></a>
+
 # NicFree
+
+**[Download on the App Store](https://apps.apple.com/app/id6826886983)** · English, Arabic, French, German, Spanish and Swedish
 
 An iPhone and iPad app for quitting vaping and nicotine pouches. It counts your free days
 in total, not as a streak, so a slip never wipes them out.
